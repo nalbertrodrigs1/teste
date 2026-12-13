@@ -25,6 +25,8 @@
 | `NoctAssetsForge2D/forge_ui.gd` (novo) | 0004 | 0003 |
 
 > `economy_data.gd` tem dois donos em trechos diferentes: `ASSET_PATHS` (0003) e receitas/colheita (0005). Mudanças cirúrgicas, nunca reformatar o arquivo inteiro.
+>
+> O PLANO-0005 só começa **depois** do merge do 0002; a partir daí ele pode mexer em `iso_world.gd`/`building.gd` sem conflito.
 
 ## Ordem de integração na `main`
 
