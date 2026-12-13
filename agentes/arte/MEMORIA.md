@@ -10,6 +10,7 @@
 - 2026-12-13 · `forge_2d.gd` pertence ao 0003; o kit de UI vai em `forge_ui.gd` novo (0004). — motivo: dois chats no mesmo projeto Forge2D sem conflito.
 - 2026-12-13 · Forge2D e Forge3D/BB precisam ser versionados no git. — motivo: hoje não são repositórios.
 - 2026-12-13 · Forge3D/BB fica fora da fase 1 até definição do humano (PLANO-0006).
+- 2026-12-13 · **Tema visual: medieval genérico.** O Forge3D/BB gera apenas referências de proporção/luz; nunca sprite de runtime. — motivo: decisão do humano. Plano: PLANO-0006 (concluído).
 
 ## Paleta canônica (2026-12-13)
 

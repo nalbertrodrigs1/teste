@@ -28,7 +28,7 @@
 - Painéis 9-slice (normal/escuro), botões (normal/hover/pressionado/desabilitado), slots, barras de progresso/HP, badges de ouro e onda, tooltip, cursor, moldura do minimapa.
 - Ícones de ferramenta reaproveitando `assets/procedural/icon_*`.
 - `exports/ui/ui_manifest.json` com tamanho, margens 9-slice e uso de cada peça.
-- Paleta: base escura azulada + ciano (seleção) + âmbar (ouro); grade de 4 px; contorno 1 px.
+- Paleta: base escura azulada + ciano (seleção) + âmbar (ouro); grade de 4 px; contorno 1 px; tema **medieval genérico** sem ornamento excessivo.
 
 ## Passos
 

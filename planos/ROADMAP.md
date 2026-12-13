@@ -1,6 +1,7 @@
 # ROADMAP — Fase 1
 
 **Meta:** sair do protótipo para um RTS apresentável e leve, com cadeias de produção detalhadas, assets finalizados no Forge2D e UI minimalista.
+**Tema visual:** medieval genérico (definido em 2026-12-13).
 **Atualizado em:** 2026-12-13
 
 ## Frentes paralelas
@@ -11,7 +12,7 @@
 | PLANO-0003 | Assets Forge2D → Godot | arte | importar assets | `feat/plano-0003-assets` | pronto para iniciar |
 | PLANO-0004 | UI minimalista (Forge2D) | interface | finalizar UI | `feat/plano-0004-ui` | pode começar pelo spec |
 | PLANO-0005 | Cadeias detalhadas | economia | protótipo (2ª rodada) | `feat/plano-0005-cadeias` | depende de 0002 |
-| PLANO-0006 | Papel do Forge3D/BB | orquestrador | — | — | aguardando definição |
+| PLANO-0006 | Papel do Forge3D/BB | orquestrador | — | — | concluído: só referência |
 
 ## Dono de cada arquivo (evita conflito entre chats)
 

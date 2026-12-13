@@ -12,6 +12,7 @@
 - 2026-12-13 · `economy_data.gd` tem dono por bloco: `ASSET_PATHS` (0003) e receitas/colheita (0005). — motivo: dois planos precisam do mesmo arquivo.
 - 2026-12-13 · UI vira kit de texturas do Forge2D; `forge_ui.gd` é arquivo novo para não conflitar com `forge_2d.gd`. — motivo: paralelismo 0003 × 0004.
 - 2026-12-13 · `origin` = GitHub, `main` integrada, uma branch por plano, push ao fim de cada plano.
+- 2026-12-13 · Forge3D/BB = **referências apenas** (proporção/luz), não entra no build; tema visual **medieval genérico**. — motivo: decisão do humano. Plano: PLANO-0006 (concluído).
 
 ## Aprendizados técnicos
 

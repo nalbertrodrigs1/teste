@@ -7,7 +7,8 @@
 - Designado dono do **PLANO-0003** (pipeline Forge2D → Godot).
 - Fonte: `C:\Users\Nalbert\Documents\NoctAssetsForge2D` — `forge_2d.gd` (988 linhas) gera 21 PNGs em `exports/`.
 - Os exports são **byte a byte idênticos** aos assets do jogo; a cópia é manual.
-- Forge2D **não é git** e não tem README. Forge3D/BB está vazio (PLANO-0006).
+- Forge2D **não é git** e não tem README. Forge3D/BB é **só referência** (proporção/luz) e não entra no build.
+- **Tema visual:** medieval genérico (decidido em 2026-12-13).
 - Formato: tiles 64×32, edifícios 64×64, unidades 32×32, ícones 24×24.
 
 ## Funcionando
@@ -19,8 +20,7 @@
 3. Revisão de qualidade e set da fase 1 (estágios de trigo, construção, dano, carga, estados ativos).
 
 ## Bloqueios / dúvidas para o humano
-- Tema/época visual ainda não definido (medieval genérico? histórico? fantasia?).
-- O que exatamente o Forge3D/BB deve produzir (0006).
+- Nenhum: tema medieval genérico e papel do Forge3D/BB definidos em 2026-12-13.
 
 ## Arquivos quentes
 - `NoctAssetsForge2D/forge_2d.gd`, `exports/`, `assets/procedural/`

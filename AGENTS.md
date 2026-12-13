@@ -15,6 +15,7 @@
 - Teste de fumaça: `scripts/test_simulation.gd`
 
 **Fase atual:** 1 — protótipo → jogo apresentável (estabilidade, render leve, assets do Forge2D, UI minimalista, cadeias detalhadas). Frentes e ordem de integração em `planos/ROADMAP.md`.
+**Tema visual:** medieval genérico.
 
 ## 2. Hierarquia
 
@@ -147,7 +148,7 @@ docs(agentes): registra handoff da sessão de 2026-12-13
 - **Godot:** `C:\Users\Nalbert\Documents\Godot\Godot_v4.8-stable_win64_console.exe` (não está no `PATH`).
 - **Logs de runtime:** `%APPDATA%\Godot\app_userdata\Cadeia & Logística 2D Isométrico\logs\`.
 - **Forge2D (fonte dos assets):** `C:\Users\Nalbert\Documents\NoctAssetsForge2D` — `forge_2d.gd` gera `exports/`.
-- **Forge3D/BB:** `C:\Users\Nalbert\Documents\NoctAssetForge3DBB` — vazio, papel em definição (PLANO-0006).
+- **Forge3D/BB:** `C:\Users\Nalbert\Documents\NoctAssetForge3DBB` — só referências visuais (proporção/luz); não entra no runtime (PLANO-0006, concluído).
 
 ---
 
