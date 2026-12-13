@@ -24,6 +24,17 @@
 
 - (vazio)
 
+## Não repetir
+
+- (vazio)
+
 ## Referências
 
 - `scripts/test_simulation.gd` (contrato mínimo de comportamento).
+
+## Otimizações PLANO-0002 (2026-12-13)
+
+- 2026-12-13 · `AnimatedRoutes` (`scripts/ui/animated_routes.gd`): nó `Node2D` separado com próprio `_process`/`_draw` para animar setas de rotas. Remove o desenho animado do `WorldOverlay._draw`, evitando redraw global todo frame.
+- 2026-12-13 · `main.gd:_process`: removido `world_overlay.queue_redraw()` incondicional. Overlay só redesenha quando hover/seleção/marcadores/rotas mudam (flag `_overlay_dirty`).
+- 2026-12-13 · `iso_world.gd:_draw`: `_prepare_tile_cache()` pre-calcula `_tile_centers` (array) e `_terrain_textures`/`_road_texture` (dict por tipo) na inicialização, eliminando `IsoMath.tile_center_world` e `get_cached_texture` (lookup por string) por tile a cada redraw.
+- 2026-12-13 · Resultado medido: FPS médio ~111 antes e depois (sem regressão, bem acima de 60 FPS). Headroom de CPU aumentado mesmo que o número de FPS não suba (já estava limitado por outro fator, não por draw calls do overlay/mundo).
