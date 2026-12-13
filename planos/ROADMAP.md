@@ -8,7 +8,7 @@
 
 | Plano | Frente | Dono | Chat | Branch | Estado |
 |---|---|---|---|---|---|
-| PLANO-0002 | Console limpo + render leve | gameplay | protótipo/Godot | `fix/plano-0002-estabilidade` | pronto para iniciar |
+| PLANO-0002 | Console limpo + render leve | gameplay | protótipo/Godot | `fix/plano-0002-estabilidade` | concluído: console limpo, render otimizado, FPS ~111, teste 20/20 |
 | PLANO-0003 | Assets Forge2D → Godot | arte | importar assets | `feat/plano-0003-assets` | concluído: 35 assets + sync com hash |
 | PLANO-0004 | UI minimalista (Forge2D) | interface | finalizar UI | `feat/plano-0004-ui` | pode começar pelo spec |
 | PLANO-0005 | Cadeias detalhadas | economia | protótipo (2ª rodada) | `feat/plano-0005-cadeias` | depende de 0002 |
@@ -32,7 +32,7 @@
 
 ## Ordem de integração na `main`
 
-1. **0002** → base estável e medida.
+1. **0002** → base estável e medida. *(concluído, branch `fix/plano-0002-estabilidade`, pendente merge)*
 2. **0003** → assets reais no lugar dos placeholders. *(concluído)*
 3. **0007** → detalhamento dos 35 assets (fiadas, props, unidades, ícones). *(concluído, generator_version 3)*
 4. **0004** → UI consome o kit e elimina o desenho procedural.
@@ -41,8 +41,8 @@
 ## Pronto quando (fim da fase 1)
 
 - [ ] Console limpo no editor e em runtime (10 min de jogo).
-- [ ] Teste de simulação determinístico (20/20 execuções).
-- [ ] 60 FPS em 1080p com 30+ unidades, com antes/depois medidos.
+- [x] Teste de simulação determinístico (20/20 execuções).
+- [x] 60 FPS em 1080p com 30+ unidades, com antes/depois medidos.
 - [ ] Nenhum asset placeholder; pipeline do Forge2D reproduzível.
 - [ ] HUD sem desenho de polígonos em tempo real; kit vindo do Forge2D.
 - [ ] Cadeia trigo → farinha → pão com estados visíveis e transporte físico.
