@@ -8,6 +8,7 @@
 - 2026-12-13 · Comunicação HUD → jogo só por sinais; HUD não chama `iso_world` direto.
 - 2026-12-13 · UI da fase 1 será **kit de texturas** gerado em `NoctAssetsForge2D/forge_ui.gd`; o Godot não desenha mais crome com polígonos. — motivo: pedido do humano + performance. Plano: PLANO-0004.
 - 2026-12-13 · `forge_ui.gd` é arquivo **novo**, separado do `forge_2d.gd` (dono: PLANO-0003). — motivo: permitir os dois chats em paralelo.
+- 2026-12-13 · O novo HUD mantém `class_name ProceduralHud` e o node `ProceduralHud` em `main.tscn`, para que `main.gd` (@onready var hud: ProceduralHud = $ProceduralHud) não precise ser alterado. — motivo: preservar o contrato com o PLANO-0002 sem editar main.gd.
 - 2026-12-13 · Contrato de 13 sinais com `main.gd` deve ser preservado; `main.gd` não é editado pelo 0004.
 - 2026-12-13 · Minimapa: fundo estático pré-renderizado + atualização por mudança/10 Hz; nunca 60 Hz.
 

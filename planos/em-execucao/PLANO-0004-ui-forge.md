@@ -32,10 +32,10 @@
 
 ## Passos
 
-- [ ] **1. Spec visual** (1 página em `planos/em-desenvolvimento/artes/GUIA-DE-ESTILO.md`): zonas, grade, paleta, tipografia, estados.
-- [ ] **2. `forge_ui.gd`** gerando o kit e o `ui_manifest.json`; rodar headless e conferir determinismo.
-- [ ] **3. Importar** para `assets/ui/` (mesmo contrato do sync do PLANO-0003).
-- [ ] **4. `scenes/ui/hud.tscn`** com `Control` + `NinePatchRect` + `Theme`; script novo em `scripts/ui/`; **mesmos sinais** de hoje.
+- [x] **1. Spec visual** (1 página em `planos/em-desenvolvimento/artes/GUIA-DE-ESTILO.md`): zonas, grade, paleta, tipografia, estados.
+- [x] **2. `forge_ui.gd`** gerando o kit e o `ui_manifest.json`; rodar headless e conferir determinismo.
+- [x] **3. Importar** para `assets/ui/` (mesmo contrato do sync do PLANO-0003).
+- [x] **4. `scenes/ui/hud.tscn`** com `Control` + `NinePatchRect` + `Theme`; script novo em `scripts/ui/`; **mesmos sinais** de hoje.
 - [ ] **5. Minimapa:** moldura do kit + conteúdo atualizado por mudança/10 Hz (nunca 60 Hz); fundo estático pré-renderizado.
 - [ ] **6. Layout minimalista:** topo (ouro/onda/velocidade), dock inferior, inspetor contextual, minimapa, toast — sem elementos decorativos.
 - [ ] **7. Trocar** `procedural_hud.gd`/`procedural_minimap.gd` pelo novo HUD; apagar o código morto.
