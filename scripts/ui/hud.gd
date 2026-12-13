@@ -33,7 +33,7 @@ var _active_tool := "select"
 var _top_panel: Control = null
 var _dock_panel: Control = null
 var _inspector_panel: Control = null
-var _minimap_frame: Control = null
+var _minimap: Node = null
 var _toast: Control = null
 
 var _badge_gold: TextureRect = null
@@ -58,6 +58,8 @@ func setup(world: Node2D, camera: Camera2D) -> void:
 			_world.toast_requested.connect(show_toast)
 		if _world.has_signal("building_destroyed"):
 			_world.building_destroyed.connect(_on_building_destroyed)
+	if _minimap != null:
+		_minimap.setup(world, camera)
 	refresh_all()
 
 
@@ -92,11 +94,10 @@ func _build_ui() -> void:
 	_top_panel.add_child(btn_wave)
 
 	# Minimapa com moldura do kit (topo-direita).
-	_minimap_frame = Control.new()
-	_minimap_frame.name = "MinimapFrame"
-	var mm_tex := _tex("ui_panel_minimap.png")
-	_minimap_frame.custom_minimum_size = Vector2(mm_tex.get_width(), mm_tex.get_height())
-	_top_panel.add_child(_minimap_frame)
+	_minimap = ProceduralMinimap.new()
+	_minimap.name = "Minimap"
+	_minimap.pan_requested.connect(func(wpos: Vector2): minimap_pan_requested.emit(wpos))
+	_top_panel.add_child(_minimap)
 
 	var btn_center := _make_button("Câmera", "center")
 	btn_center.name = "BtnCenterCam"
@@ -165,11 +166,13 @@ func _layout_ui() -> void:
 			break
 
 	# Topo-direita: minimapa + center cam + army badge (alinhado à direita).
-	var mm_w := _minimap_frame.custom_minimum_size.x
-	var mm_h := _minimap_frame.custom_minimum_size.y
-	var mx := w - mm_w - pad
-	_minimap_frame.position = Vector2(mx, pad)
-	var cx := mx + mm_w - 96.0 - 8.0
+	var mm_w := 160.0
+	var mm_h := 120.0
+	if _minimap != null:
+		mm_w = _minimap.custom_minimum_size.x
+		mm_h = _minimap.custom_minimum_size.y
+		_minimap.position = Vector2(w - mm_w - pad, pad)
+	var cx := w - mm_w - pad - 96.0 - 8.0
 	for child in _top_panel.get_children():
 		if child.name == "BtnCenterCam":
 			child.position = Vector2(cx, pad + 8.0)

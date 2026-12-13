@@ -10,7 +10,7 @@
 - 2026-12-13 · `forge_ui.gd` é arquivo **novo**, separado do `forge_2d.gd` (dono: PLANO-0003). — motivo: permitir os dois chats em paralelo.
 - 2026-12-13 · O novo HUD mantém `class_name ProceduralHud` e o node `ProceduralHud` em `main.tscn`, para que `main.gd` (@onready var hud: ProceduralHud = $ProceduralHud) não precise ser alterado. — motivo: preservar o contrato com o PLANO-0002 sem editar main.gd.
 - 2026-12-13 · Contrato de 13 sinais com `main.gd` deve ser preservado; `main.gd` não é editado pelo 0004.
-- 2026-12-13 · Minimapa: fundo estático pré-renderizado + atualização por mudança/10 Hz; nunca 60 Hz.
+- 2026-12-13 · Minimapa: fundo estático pré-renderizado + atualização por mudança/10 Hz; nunca 60 Hz. Implementado em scripts/ui/minimap.gd (ProceduralMinimap) com Image pré-renderizada para o terreno e _tick controlado por TICK_INTERVAL (0.1s).
 
 ## Contrato HUD → main.gd (2026-12-13)
 
