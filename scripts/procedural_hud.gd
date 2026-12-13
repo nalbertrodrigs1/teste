@@ -1,7 +1,8 @@
-class_name ProceduralHud
 extends CanvasLayer
 
-## Minimalist procedural non-rectangular tactical HUD built entirely via _draw() polygons.
+## (PLANO-0004) HUD procedural mantido temporariamente até a remoção definitiva
+## (passo 7 do plano). O HUD ativo agora é scripts/ui/hud.gd (class_name ProceduralHud),
+## construído com texturas do kit Forge2D. Esta classe não está mais instanciada.
 
 signal tool_selected(tool_id: String)
 signal speed_requested(speed: float)

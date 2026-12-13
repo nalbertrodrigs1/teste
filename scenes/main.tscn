@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/iso_world.gd" id="2_iso_world"]
-[ext_resource type="Script" path="res://scripts/procedural_hud.gd" id="3_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -15,5 +15,4 @@ z_index = 100
 
 [node name="Camera2D" type="Camera2D" parent="."]
 
-[node name="ProceduralHud" type="CanvasLayer" parent="."]
-script = ExtResource("3_hud")
+[node name="ProceduralHud" instance=ExtResource("3_hud") parent="."]
