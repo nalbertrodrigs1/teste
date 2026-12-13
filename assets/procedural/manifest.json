@@ -1,7 +1,7 @@
 {
 	"schema": 1,
 	"generator": "forge_2d.gd",
-	"generator_version": 2,
+	"generator_version": 3,
 	"count": 35,
 	"assets": [
 		{
@@ -14,7 +14,7 @@
 				"y": 48.0
 			},
 			"usage": "Padaria",
-			"sha256": "bbbffa195ec50b051b9f01e8765052ef07f5a773b34d6ec3c927d58e4200f848"
+			"sha256": "eb32deaf3e26d5ee7ee92322af12f509954278725fe2cfe0505a54f8d531121b"
 		},
 		{
 			"file": "bldg_barracks.png",
@@ -26,7 +26,7 @@
 				"y": 48.0
 			},
 			"usage": "Quartel",
-			"sha256": "9e31b4c87c7194bcdf1abe4301a067e3c03f9171a5755a7bf9f1d441d0f3ff54"
+			"sha256": "3d0fbc087caf03cea7bcce2acacd9fff261f2f23bc7f5f7bbb15992a1fe5974b"
 		},
 		{
 			"file": "bldg_construction_0.png",
@@ -38,7 +38,7 @@
 				"y": 48.0
 			},
 			"usage": "Construção estágio 0: fundação, andaime e materiais",
-			"sha256": "64341c8a5da03f2c8063a35c032a712c05319a4cbbbc76e05a0bc1c7d754d49c"
+			"sha256": "eaeeb32b9e91cd1f041142d0469747d19cf4af0f0610cc8cf3754178b204f91c"
 		},
 		{
 			"file": "bldg_construction_1.png",
@@ -50,7 +50,7 @@
 				"y": 48.0
 			},
 			"usage": "Construção estágio 1: paredes baixas e caibros",
-			"sha256": "1f4aa423479621a877c98b7a7a546be728b6295510086f75fd23454f067145f6"
+			"sha256": "31c75e55dd34da8227afe1e59b7f5b22413db49fa4370fe62f441d5d2d7ba2cf"
 		},
 		{
 			"file": "bldg_damage_0.png",
@@ -62,7 +62,7 @@
 				"y": 48.0
 			},
 			"usage": "Overlay de dano leve: rachaduras e poeira",
-			"sha256": "d797a65a9a978594787f69c240660b57d5abebfbd8e0ceefd7623dc0f0ae2243"
+			"sha256": "2c0e28d1933927c2439d4e9e0df99ff4c178bfb649de2c52e8f469740bb8773b"
 		},
 		{
 			"file": "bldg_damage_1.png",
@@ -74,7 +74,7 @@
 				"y": 48.0
 			},
 			"usage": "Overlay de dano grave: fogo, fumaça e rachaduras",
-			"sha256": "251e1ca666cac3f1797023e54d8b727783d72faea01cf242d6f7c93792eded85"
+			"sha256": "0bd277882cc0c3d77ec93e6c70a0a07dcf680875392a619d88fb4221be665067"
 		},
 		{
 			"file": "bldg_farm.png",
@@ -86,7 +86,7 @@
 				"y": 48.0
 			},
 			"usage": "Fazenda (celeiro e campo de trigo)",
-			"sha256": "494708764107bd4dee9f31b02afa4d93ee908db562e6fee1975f8b5ad1fd9e82"
+			"sha256": "c13bca0eb212ebe8c5240155ca090e134d3da5ea8390b956c21d7581960348de"
 		},
 		{
 			"file": "bldg_farm_active.png",
@@ -98,7 +98,7 @@
 				"y": 48.0
 			},
 			"usage": "Fazenda ativa (campo dourado e janela acesa)",
-			"sha256": "1a85bb10c47629754949483a3f0c39ca43aec6447edc7559033dc883029527d1"
+			"sha256": "3d757c640ea3a3a888e5835f7ead344bd1163ec36340ff873bc25a81f84a903d"
 		},
 		{
 			"file": "bldg_market.png",
@@ -110,7 +110,7 @@
 				"y": 48.0
 			},
 			"usage": "Mercado",
-			"sha256": "56a8af582186275c228a78dec1e86d0aad16dcebf10e0b388597b466cf60c7d3"
+			"sha256": "722792ed5751380ba6cd6d225728c8f8013fa5ce67b0da07855db1cc62e9518e"
 		},
 		{
 			"file": "bldg_warehouse.png",
@@ -122,7 +122,7 @@
 				"y": 48.0
 			},
 			"usage": "Depósito",
-			"sha256": "3db4d92c0521eeb9253e0da788ae8041afc99d05d902746b0eb2bfbb00ac8139"
+			"sha256": "9c6ba3f0e5395d4d65a4432ba7c2e48720e3d72e5726ca7e355297402559aa97"
 		},
 		{
 			"file": "bldg_well.png",
@@ -134,7 +134,7 @@
 				"y": 48.0
 			},
 			"usage": "Poço de água",
-			"sha256": "5b54785fa4fea9887c4716f05e060a5a4fa6446fcfb45cdcaf5fa2d909ca3f5a"
+			"sha256": "fb632865249a2065005bd8ba7770a9ca4ca7668d29611bcb0e5d6904c04f3dcc"
 		},
 		{
 			"file": "bldg_windmill.png",
@@ -146,7 +146,7 @@
 				"y": 48.0
 			},
 			"usage": "Moinho de vento",
-			"sha256": "6d0497963b8c388696722f5d25f3b90432846a93093ec450c5e440e458a791cc"
+			"sha256": "a4a54712d67ed5beb146b770d41acbe406a175dc42a2c9482582eaa7d30945aa"
 		},
 		{
 			"file": "bldg_windmill_active.png",
@@ -158,7 +158,7 @@
 				"y": 48.0
 			},
 			"usage": "Moinho ativo (janelas acesas e sacos de farinha)",
-			"sha256": "9cfa2157920fc8f1bdaf51e8a261922d9d3290d06d9bd1712dd04d4ff583dbca"
+			"sha256": "4cef683074d83601c7073cf0405a3f539bb989e25df1bebf91ca1d2f8191343c"
 		},
 		{
 			"file": "bldg_woodcutter.png",
@@ -170,7 +170,7 @@
 				"y": 48.0
 			},
 			"usage": "Lenheiro (cabana e pilha de toras)",
-			"sha256": "02621996d4eace96d91ba0158f309d09b266506a0cd5ac7e36aa706b02562344"
+			"sha256": "88b6f6868544512d019067ab9c97d763b9e154edfcb09e222e67d5135d2432f2"
 		},
 		{
 			"file": "icon_bread.png",
@@ -182,7 +182,7 @@
 				"y": 12.0
 			},
 			"usage": "Ícone de pão",
-			"sha256": "45e0795ef0fefc7daaf78b74e1f77980974bbf79db25659d7baaacc03d890c66"
+			"sha256": "0f802c1ba24869e77efa5ae16e0dea9b9182f041febd45a6ae2df95bbdfb7437"
 		},
 		{
 			"file": "icon_flour.png",
@@ -194,7 +194,7 @@
 				"y": 12.0
 			},
 			"usage": "Ícone de farinha",
-			"sha256": "addb6f47ccf7c699ab39abe231c1da96d89f628cfcd8dd77424a9529a9eb72f8"
+			"sha256": "36e46db2efde733ba82b115437ff4461cf3fdc0f3b563359429965e19dbc9b1e"
 		},
 		{
 			"file": "icon_water.png",
@@ -206,7 +206,7 @@
 				"y": 12.0
 			},
 			"usage": "Ícone de água",
-			"sha256": "420183d751b70afb9f3d233911841337bfe731403690745ed16394b34fcb53f0"
+			"sha256": "b363130ef2e9a0c694d1d1784639aa4b01e1e89fb7155082eade4642cf187e6a"
 		},
 		{
 			"file": "icon_wheat.png",
@@ -218,7 +218,7 @@
 				"y": 12.0
 			},
 			"usage": "Ícone de trigo",
-			"sha256": "094f2d825f62c84e2ed834067ba445cc6248a746d818d3a802c55cfc5eb2d443"
+			"sha256": "fce5fb8a553c61a39ee576d7b02e1cc2a0fd49cd5003c3592ca7929bbed2cb04"
 		},
 		{
 			"file": "icon_wood.png",
@@ -230,7 +230,7 @@
 				"y": 12.0
 			},
 			"usage": "Ícone de madeira",
-			"sha256": "509773e51b58a3b019f0f855535eff62555c42d6fe1853520b8ffbe7135b7d45"
+			"sha256": "d0602bb2d32b931d2e340600417be502b4c0257a13fc9264a173eb99ee7d0563"
 		},
 		{
 			"file": "tile_fertile.png",
@@ -242,7 +242,7 @@
 				"y": 16.0
 			},
 			"usage": "Terreno fértil (solo arado)",
-			"sha256": "03ad7dd27a2251564a345fa2ce52f12e0303c9fe71cba126d8a10bbaff3f4423"
+			"sha256": "cc0668d79be0c9fc28205057fd2ae4c06d108970111ef3c385888bcf20de6d03"
 		},
 		{
 			"file": "tile_forest.png",
@@ -254,7 +254,7 @@
 				"y": 16.0
 			},
 			"usage": "Terreno de floresta",
-			"sha256": "9a1de9936544a7d01bf9a5c31de59c87223e93e1f90f553e107edb1c40acc740"
+			"sha256": "4fcb67a774665da25a933daf7bdcf2b4f5c27e01fc4dfa9ead04fcb9c026707c"
 		},
 		{
 			"file": "tile_grass.png",
@@ -266,7 +266,7 @@
 				"y": 16.0
 			},
 			"usage": "Terreno de grama",
-			"sha256": "2fb76d9aabe37df67e50fda989879954ee20a6e78f0de29be457d83e4258f789"
+			"sha256": "7b8422c936d2f662229c39f62afc3ddbd292c522d5ad317e481c2dfc91856deb"
 		},
 		{
 			"file": "tile_road.png",
@@ -278,7 +278,7 @@
 				"y": 16.0
 			},
 			"usage": "Estrada de pedra (variação base)",
-			"sha256": "dce888cba09c052680b8afda6f6c3d5cbcf1abc38e79578685a0917442903c3a"
+			"sha256": "36288a0de942b72c46b7a341e8b02cdc34ee3dad0a6013f7007d893b4278f0a5"
 		},
 		{
 			"file": "tile_road_1.png",
@@ -290,7 +290,7 @@
 				"y": 16.0
 			},
 			"usage": "Estrada de pedra com musgo",
-			"sha256": "8eb8020e16923697203429e3cf003c3a659b61a601158b0a13b841124df0a81a"
+			"sha256": "530a3d64f8270027e136f0867613d048ca86ce45a21bfe1c4d7a24f607a64457"
 		},
 		{
 			"file": "tile_road_2.png",
@@ -302,7 +302,7 @@
 				"y": 16.0
 			},
 			"usage": "Estrada de pedra clara com poças",
-			"sha256": "33b5ac56a4b4ab71b3f12d0f7a3aa07436c378754a0c4b81cbfbf84d04a99b8b"
+			"sha256": "c3d1f05e4d88817ca7141661866d45adcefb0a6488a17dcbb47e61cd817d3169"
 		},
 		{
 			"file": "tile_road_3.png",
@@ -314,7 +314,7 @@
 				"y": 16.0
 			},
 			"usage": "Estrada de pedra escura com blocos grandes",
-			"sha256": "83f57dfd0ca33267ab0867c629fafba3213d8e972fced668c34f5cf0491932c6"
+			"sha256": "cb9ce6807e7a011430ac425c6cd55671928aa7e732a39c409f71da570a097dd9"
 		},
 		{
 			"file": "tile_water.png",
@@ -326,7 +326,7 @@
 				"y": 16.0
 			},
 			"usage": "Terreno de água",
-			"sha256": "14ca6bbfc5f1fee581f5e9140dc6dcb2a320fcc697597f9868266c06f48a44fd"
+			"sha256": "af4601d92e49ae1e5645052597d24e18a5c69d495b3e8629f5dfc8c565b54638"
 		},
 		{
 			"file": "tile_wheat_0.png",
@@ -338,7 +338,7 @@
 				"y": 16.0
 			},
 			"usage": "Trigo estágio 0: brotos recém-germinados",
-			"sha256": "8e290975b90e285542055aae725e6be591bb77f192827adae0a67b33b6e9fd77"
+			"sha256": "bee171d78ac8b1c5afc7f8f9d08e31508e1ea6380d5c373ce4fe952a49fa72c6"
 		},
 		{
 			"file": "tile_wheat_1.png",
@@ -350,7 +350,7 @@
 				"y": 16.0
 			},
 			"usage": "Trigo estágio 1: mudas verdes",
-			"sha256": "0d336d4990231b1415aee375fcf66494f7fc51cab1e37d6b42a909e89df1306f"
+			"sha256": "046bdfb2ffe522ba691d39090920cdca2361d9b7af13324f7c71c936e5d20649"
 		},
 		{
 			"file": "tile_wheat_2.png",
@@ -362,7 +362,7 @@
 				"y": 16.0
 			},
 			"usage": "Trigo estágio 2: espigas verdes altas",
-			"sha256": "9b126c358899a6f6692a0823d238adaff816430122610c984d2b05d229615517"
+			"sha256": "0140e4d9b27259856d7917b950a3b01bcfcfe314bd24e15fee610a7b0ed039ec"
 		},
 		{
 			"file": "tile_wheat_3.png",
@@ -374,7 +374,7 @@
 				"y": 16.0
 			},
 			"usage": "Trigo estágio 3: maduro, pronto para colher",
-			"sha256": "51bb4470007a94139136a1fe29c5729b95cb40929dbd2d84ad02f8524743d090"
+			"sha256": "8d3a6dca0ff394cd374dc000b2cb30e42d4984a41574063a138ec90e345dd4e4"
 		},
 		{
 			"file": "unit_carrier.png",
@@ -386,7 +386,7 @@
 				"y": 26.5
 			},
 			"usage": "Carregador descarregado",
-			"sha256": "19482ddbe0d917120c0f4ee7b604e35ebc7600f6a96a07dfd9a6f3252195100d"
+			"sha256": "b54ac985881d0d9cc34472678319332d7d690ee3f7fc749980b37c81ccfe1119"
 		},
 		{
 			"file": "unit_carrier_loaded.png",
@@ -398,7 +398,7 @@
 				"y": 26.5
 			},
 			"usage": "Carregador com carga nas costas",
-			"sha256": "b9018a18ed4ee88d50a83a3ed9e1a044986c6d7c914a5089bffb62dcfbd893f6"
+			"sha256": "deba2db6888bcf7c8c12c065d94ef2106f4f367b1ce547a090249e1c0224ad8f"
 		},
 		{
 			"file": "unit_raider.png",
@@ -410,7 +410,7 @@
 				"y": 26.5
 			},
 			"usage": "Saqueador",
-			"sha256": "94690f4c94a7aa68bae58c98786a47371141a277c705b4a1802ac61ad17ba047"
+			"sha256": "51b746c2d8127824031b3287304f99352d94597e1b83b633a9544ff71032aeca"
 		},
 		{
 			"file": "unit_soldier.png",
@@ -422,7 +422,7 @@
 				"y": 26.5
 			},
 			"usage": "Soldado",
-			"sha256": "be6a187705134e1d4f46523e9c5efdd462ed31f583b315316e3ac843c520d818"
+			"sha256": "c36d5354b819f80cde018832d29b42ccdbf9adc300479f4c0eca64c0b32552f6"
 		}
 	]
 }

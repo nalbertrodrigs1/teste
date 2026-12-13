@@ -34,6 +34,7 @@
 - 2026-12-13 · Ícones aparecem pequenos no HUD; testar legibilidade antes de aprovar.
 - 2026-12-13 · 21 assets no Forge2D: tiles 64×32, edifícios 64×64, unidades 32×32, ícones 24×24. Hash de `bldg_well.png` é igual nos dois lados.
 - 2026-12-13 · Gerador é um único `forge_2d.gd` de 988 linhas (`SceneTree`), roda headless e escreve em `exports/`.
+- 2026-12-13 · Detalhamento PLANO-0007 aplicado somente por código no `forge_2d.gd` (sem editar PNG à mão): telhados, paredes, janelas, props, unidades e ícones. Âncoras/dimensões intactas; `generator_version` = 3.
 
 ## Não repetir
 
