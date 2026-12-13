@@ -20,3 +20,6 @@ desktop.ini
 *.tmp
 *.bak
 *.orig
+
+# Import do Godot de artefatos conceituais (não são assets do jogo)
+planos/**/*.import
