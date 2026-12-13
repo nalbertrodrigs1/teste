@@ -38,6 +38,12 @@ var soldiers: Array = []
 var cycle_progress: float = 0.0
 var status_text: String = "Iniciando"
 
+# Fazenda: campos com estagios independentes
+var farm_fields: Array = []
+var farm_auto_replant: bool = true
+# Moinho/Padaria: fila de lotes (receita, progresso 0..1)
+var production_queue: Array = []
+
 
 func init_building(id: int, type_id: String, tile: Vector2i, world: Node, fertile: bool = false) -> void:
 	building_id = id
@@ -59,6 +65,12 @@ func init_building(id: int, type_id: String, tile: Vector2i, world: Node, fertil
 	supply_targets.clear()
 	carriers.clear()
 	soldiers.clear()
+
+	farm_fields.clear()
+	farm_auto_replant = bool(EconomyData.CROPS.get("wheat", {}).get("auto_replant_default", true))
+	production_queue.clear()
+	if building_type == "farm":
+		_init_farm_fields()
 
 	cycle_progress = 0.0
 	status_text = "Iniciando"
@@ -83,6 +95,10 @@ func step_production(dt: float) -> void:
 		_step_barracks(dt, cycle_time)
 	elif bool(def.get("is_warehouse", false)):
 		_step_warehouse()
+	elif building_type == "farm":
+		_step_farm(dt, cycle_time)
+	elif building_type == "windmill" or building_type == "bakery":
+		_step_batch_producer(dt, cycle_time)
 	else:
 		_step_standard_producer(dt, cycle_time)
 
@@ -211,6 +227,177 @@ func _step_standard_producer(dt: float, cycle_time: float) -> void:
 				output_stock[out_id] = int(output_stock.get(out_id, 0)) + out_amt
 				produced.emit(self, out_id, out_amt)
 
+	queue_redraw()
+
+
+func _init_farm_fields() -> void:
+	farm_fields.clear()
+	var crop: Dictionary = EconomyData.CROPS.get("wheat", {})
+	var fields_per_farm: int = int(crop.get("fields_per_farm", 4))
+	for _i in range(fields_per_farm):
+		farm_fields.append({"stage": "empty", "timer": 0.0})
+
+
+func _building_recipe_key() -> String:
+	match building_type:
+		"windmill": return "mill"
+		"bakery": return "bakery"
+		_: return ""
+
+
+func _step_farm(dt: float, _cycle_time: float) -> void:
+	var crop: Dictionary = EconomyData.CROPS.get("wheat", {})
+	var fields_per_farm: int = int(crop.get("fields_per_farm", 4))
+	while farm_fields.size() < fields_per_farm:
+		farm_fields.append({"stage": "empty", "timer": 0.0})
+
+	var durations: Dictionary = crop.get("stage_durations", {})
+	var t_planted: float = float(durations.get("planted", 3.0))
+	var t_growing: float = float(durations.get("growing", 6.0))
+	var yield_wheat: int = int(crop.get("harvest_yield_wheat", 2))
+	var water_cost: int = int(crop.get("plant_cost_water", 1))
+	var auto_replant: bool = farm_auto_replant
+
+	var output_cap: int = int(def.get("output_cap", 12))
+	var any_progress: bool = false
+
+	for i in range(farm_fields.size()):
+		var field: Dictionary = farm_fields[i]
+		var stage: String = String(field.get("stage", "empty"))
+
+		if stage == "empty":
+			if int(input_stock.get("water", 0)) >= water_cost:
+				var rem: int = int(input_stock.get("water", 0)) - water_cost
+				if rem <= 0:
+					input_stock.erase("water")
+				else:
+					input_stock["water"] = rem
+				field["stage"] = "planted"
+				field["timer"] = t_planted
+				any_progress = true
+			continue
+
+		if stage == "planted":
+			field["timer"] = float(field.get("timer", 0.0)) - dt
+			if field["timer"] <= 0.0:
+				field["stage"] = "growing"
+				field["timer"] = t_growing
+			any_progress = true
+			continue
+
+		if stage == "growing":
+			field["timer"] = float(field.get("timer", 0.0)) - dt
+			if field["timer"] <= 0.0:
+				field["stage"] = "ripe"
+			any_progress = true
+			continue
+
+		if stage == "ripe":
+			if get_total_output() + yield_wheat <= output_cap:
+				output_stock["wheat"] = int(output_stock.get("wheat", 0)) + yield_wheat
+				produced.emit(self, "wheat", yield_wheat)
+				if auto_replant and int(input_stock.get("water", 0)) >= water_cost:
+					var rem: int = int(input_stock.get("water", 0)) - water_cost
+					if rem <= 0:
+						input_stock.erase("water")
+					else:
+						input_stock["water"] = rem
+					field["stage"] = "planted"
+					field["timer"] = t_planted
+				else:
+					field["stage"] = "harvested"
+				any_progress = true
+			continue
+
+		if stage == "harvested":
+			if auto_replant and int(input_stock.get("water", 0)) >= water_cost:
+				var rem: int = int(input_stock.get("water", 0)) - water_cost
+				if rem <= 0:
+					input_stock.erase("water")
+				else:
+					input_stock["water"] = rem
+				field["stage"] = "planted"
+				field["timer"] = t_planted
+				any_progress = true
+			continue
+
+	if any_progress:
+		queue_redraw()
+
+	var ripe_count: int = 0
+	var active_count: int = 0
+	for f in farm_fields:
+		var s: String = String(f.get("stage", "empty"))
+		if s == "ripe":
+			ripe_count += 1
+		elif s == "planted" or s == "growing":
+			active_count += 1
+	status_text = "Campos: %d maduros, %d ativos" % [ripe_count, active_count]
+
+
+func _step_batch_producer(dt: float, _cycle_time: float) -> void:
+	var recipe_key: String = _building_recipe_key()
+	var recipe: Dictionary = EconomyData.RECIPES.get(recipe_key, {})
+	if recipe.is_empty():
+		_step_standard_producer(dt, _cycle_time)
+		return
+
+	var batch_time: float = float(recipe.get("batch_time", _cycle_time))
+	var inputs: Dictionary = recipe.get("input", {})
+	var outputs: Dictionary = recipe.get("output", {})
+	var output_cap: int = int(def.get("output_cap", 12))
+
+	if production_queue.is_empty():
+		var missing: String = _find_missing_input(inputs)
+		if missing != "":
+			cycle_progress = 0.0
+			status_text = "Falta %s" % EconomyData.get_item_name(missing)
+			queue_redraw()
+			return
+		var batch_out: int = _sum_dict_ints(outputs)
+		if get_total_output() + batch_out > output_cap:
+			status_text = "Saida cheia"
+			queue_redraw()
+			return
+		production_queue.append({"recipe": recipe_key, "progress": 0.0})
+
+	var current: Dictionary = production_queue[0]
+	var progress: float = float(current.get("progress", 0.0))
+	progress += dt / batch_time
+	current["progress"] = progress
+	cycle_progress = progress
+
+	if progress >= 1.0:
+		var missing: String = _find_missing_input(inputs)
+		if missing != "":
+			production_queue.clear()
+			cycle_progress = 0.0
+			status_text = "Falta %s" % EconomyData.get_item_name(missing)
+			queue_redraw()
+			return
+		var batch_out: int = _sum_dict_ints(outputs)
+		if get_total_output() + batch_out > output_cap:
+			current["progress"] = 0.99
+			status_text = "Saida cheia"
+			queue_redraw()
+			return
+		_consume_inputs(inputs)
+		for out_key: Variant in outputs.keys():
+			var out_id: String = String(out_key)
+			var out_amt: int = int(outputs[out_key])
+			if out_amt > 0:
+				output_stock[out_id] = int(output_stock.get(out_id, 0)) + out_amt
+				produced.emit(self, out_id, out_amt)
+		production_queue.pop_front()
+		cycle_progress = 0.0
+		status_text = "Lote pronto"
+		var missing2: String = _find_missing_input(inputs)
+		if missing2 == "" and get_total_output() + _sum_dict_ints(outputs) <= output_cap:
+			production_queue.append({"recipe": recipe_key, "progress": 0.0})
+		queue_redraw()
+		return
+
+	status_text = "Produzindo lote (%d%%)" % int(clampf(progress, 0.0, 1.0) * 100)
 	queue_redraw()
 
 
