@@ -118,7 +118,7 @@ docs(agentes): registra handoff da sessão de 2026-12-13
 - Todos os números de economia ficam em `economy_data.gd`; **nada de balanceamento hardcoded** em cena ou HUD.
 - Estoque é **local por edifício** (`input_stock`/`output_stock`); não existe estoque global. Respeite esse modelo.
 - HUD e minimapa são desenhados por código (`_draw`), sem `.tscn`.
-- Validação rápida: `godot --headless --script scripts/test_simulation.gd` deve imprimir `ALL_TESTS_PASSED`.
+- Validação rápida (com o Godot no `PATH`): `godot --headless --script scripts/test_simulation.gd` deve imprimir `ALL_TESTS_PASSED`.
 
 ## 8. Não faça
 

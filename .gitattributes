@@ -1,0 +1,11 @@
+# Normaliza texto para LF no repositório, independente do SO/harness.
+* text=auto eol=lf
+
+# Binários (nunca normalizar)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ogg binary
+*.wav binary
+*.ttf binary
