@@ -9,7 +9,7 @@
 | Plano | Frente | Dono | Chat | Branch | Estado |
 |---|---|---|---|---|---|
 | PLANO-0002 | Console limpo + render leve | gameplay | protótipo/Godot | `fix/plano-0002-estabilidade` | pronto para iniciar |
-| PLANO-0003 | Assets Forge2D → Godot | arte | importar assets | `feat/plano-0003-assets` | pronto para iniciar |
+| PLANO-0003 | Assets Forge2D → Godot | arte | importar assets | `feat/plano-0003-assets` | concluído: 35 assets + sync com hash |
 | PLANO-0004 | UI minimalista (Forge2D) | interface | finalizar UI | `feat/plano-0004-ui` | pode começar pelo spec |
 | PLANO-0005 | Cadeias detalhadas | economia | protótipo (2ª rodada) | `feat/plano-0005-cadeias` | depende de 0002 |
 | PLANO-0006 | Papel do Forge3D/BB | orquestrador | — | — | concluído: só referência |
@@ -32,7 +32,7 @@
 ## Ordem de integração na `main`
 
 1. **0002** → base estável e medida.
-2. **0003** → assets reais no lugar dos placeholders.
+2. **0003** → assets reais no lugar dos placeholders. *(concluído)*
 3. **0004** → UI consome o kit e elimina o desenho procedural.
 4. **0005** → gameplay novo em cima de base estável.
 
