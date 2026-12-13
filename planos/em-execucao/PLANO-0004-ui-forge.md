@@ -38,7 +38,7 @@
 - [x] **4. `scenes/ui/hud.tscn`** com `Control` + `NinePatchRect` + `Theme`; script novo em `scripts/ui/`; **mesmos sinais** de hoje.
 - [x] **5. Minimapa:** moldura do kit + conteúdo atualizado por mudança/10 Hz (nunca 60 Hz); fundo estático pré-renderizado.
 - [x] **6. Layout minimalista:** topo (ouro/onda/velocidade), dock inferior, inspetor contextual, minimapa, toast — sem elementos decorativos.
-- [ ] **7. Trocar** `procedural_hud.gd`/`procedural_minimap.gd` pelo novo HUD; apagar o código morto.
+- [x] **7. Trocar** `procedural_hud.gd`/`procedural_minimap.gd` pelo novo HUD; apagar o código morto.
 - [ ] **8. Testar** 1280×720 e 1920×1080, com mouse e teclado; HANDOFF/HISTORICO + commit.
 
 ## Critério de pronto

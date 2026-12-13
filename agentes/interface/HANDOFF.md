@@ -22,8 +22,8 @@
 
 ## Próximo passo (continue por aqui)
 6. Layout minimalista: topo (ouro/onda/velocidade), dock inferior, inspetor contextual, minimapa, toast — sem elementos decorativos. (concluído)
-7. Trocar `procedural_hud.gd`/`procedural_minimap.gd` pelo novo HUD; apagar código morto.
-8. Testar 1280×720 e 1920×1080, mouse e teclado; HANDOFF/HISTORICO + commit + push.
+7. Trocar `procedural_hud.gd`/`procedural_minimap.gd` pelo novo HUD; apagar código morto. (concluído)
+8. Testar 1280×720 e 1920×1080, mouse e teclado; HANDOFF/HISTORICO + commit + push. (próximo)
 
 ## Bloqueios / dúvidas para o humano
 - Nenhum no momento.
