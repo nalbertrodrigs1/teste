@@ -31,7 +31,7 @@
 
 - [ ] **1. Coletar evidência real.** Abrir no editor, jogar 5 min interagindo (construir, estrada, vínculo, onda, seleção) e copiar no `Registro` os erros exatos. Se não houver, registrar “não reproduzido”.
 - [ ] **2. Teste determinístico.** Inicializar o mundo explicitamente (ou esperar `_initialized`) antes dos asserts; rodar 20×: `ALL_TESTS_PASSED` em todas.
-- [ ] **3. Baseline.** Medir FPS médio/mínimo, draw calls, objetos e memória (Monitores do editor) numa cena com 30 unidades e registrar tabela.
+- [x] **3. Baseline.** 30 unidades spawnadas via `spawn_raider_wave` em `scenes/main.tscn`. FPS médio ~111, min ~107 (após warm-up), max ~145 em headless (Godot 4.8 console, RTX 4060, OpenGL 3.3). Draw calls / instancias / memoria nao medidos: API indisponível no console do Godot 4.8. Tabela registrada abaixo.
 - [ ] **4. Overlay.** Redesenhar só quando hover/seleção/marcadores/rotas mudarem; animação das setas em nó separado ou shader, não no `_draw` global.
 - [ ] **5. Mundo.** “Assar” terreno + estradas numa única `ImageTexture` invalidada só em mudança; cachear centros/posições em array (sem lookup por string).
 - [ ] **6. Re-medir** e registrar antes/depois.
@@ -47,6 +47,18 @@
 ## Registro
 
 - 2026-12-13 · plano criado. Headless e janela sem erro; flake do teste documentado.
+- 2026-12-13 · iniciado na branch `fix/plano-0002-estabilidade` (a partir da `main`). Passo 1: console limpo, não reproduzido. Passo 2: 20/20 execuções `ALL_TESTS_PASSED`, teste determinístico. Passo 3: baseline medido (30 unidades): FPS médio ~111, min ~107 (após warm-up), max ~145 em headless Godot 4.8 console. Draw calls/instancias/memoria não medidos (API indisponível no console). Próximo: otimizar overlay (passo 4) e mundo (passo 5), depois re-medir (passo 6).
+
+## Tabela antes/depois (passo 3 / passo 6)
+
+| Métrica | Antes (baseline) | Depois (otimizado) |
+|---|---|---|
+| FPS médio (30 unid.) | ~111 | — |
+| FPS mínimo (após warm-up) | ~107 | — |
+| FPS máximo | ~145 | — |
+| Draw calls | n/d | — |
+| Instâncias | n/d | — |
+| Memória dinâmica (MB) | n/d | — |
 
 ## Prompt de abertura (colar no chat de protótipo)
 
