@@ -291,6 +291,38 @@ const ASSET_PATHS: Dictionary = {
 	"icon_bread": "res://assets/procedural/icon_bread.png",
 }
 
+# --- Cadeias de produção (PLANO-0005) ---
+# Dados de cultivo e receitas. Todos os números de balanceamento ficam aqui.
+const CROPS: Dictionary = {
+	"wheat": {
+		"id": "wheat",
+		"name": "Trigo",
+		"plant_cost_water": 1,
+		"harvest_yield_wheat": 2,
+		"fields_per_farm": 4,
+		"auto_replant_default": true,
+		"stage_durations": {
+			"planted": 3.0,
+			"growing": 6.0,
+		},
+	},
+}
+
+const RECIPES: Dictionary = {
+	"mill": {
+		"building": "windmill",
+		"input": {"wheat": 2},
+		"output": {"flour": 2},
+		"batch_time": 4.0,
+	},
+	"bakery": {
+		"building": "bakery",
+		"input": {"flour": 2, "wood": 1},
+		"output": {"bread": 3},
+		"batch_time": 5.0,
+	},
+}
+
 const ROAD_COST := 10
 const CARRIER_HIRE_COST := 45
 const CARRIER_CAPACITY := 2
