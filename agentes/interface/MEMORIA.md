@@ -13,6 +13,7 @@
 - 2026-12-13 · Minimapa: fundo estático pré-renderizado + atualização por mudança/10 Hz; nunca 60 Hz. Implementado em scripts/ui/minimap.gd (ProceduralMinimap) com Image pré-renderizada para o terreno e _tick controlado por TICK_INTERVAL (0.1s).
 - 2026-12-13 · Layout minimalista do HUD (scripts/ui/hud.gd): topo com badges ouro/onda + rótulos dinâmicos e velocidade; dock inferior com 9 slots de ferramenta (textura preenchida/vazia do kit); inspetor esquerdo com título, barra HP, barra ciclo, estoque e botões de ação; toast; sem elementos decorativos nem desenho procedural.
 - 2026-12-13 · Código morto removido no passo 7 do PLANO-0004: scripts/procedural_hud.gd e scripts/procedural_minimap.gd apagados. O novo HUD mantém class_name ProceduralHud, então main.gd (@onready var hud: ProceduralHud = $ProceduralHud) não precisa mudar.
+- 2026-12-13 · PLANO-0004 mergeado na `main` (commit d8146ae). Resolvido conflito em scenes/main.tscn: manteve AnimatedRoutes (PLANO-0005) + novo nó ProceduralHud (instância de scenes/ui/hud.tscn). main.gd inalterado, 13 sinais preservados.
 
 ## Contrato HUD → main.gd (2026-12-13)
 
