@@ -20,6 +20,9 @@
 - 2026-12-13 · Estoque é **local por edifício** (`input_stock`/`output_stock`); nada de estoque global. — motivo: o jogo é sobre logística física, não sobre banco de recursos. Plano: design já presente no código.
 - 2026-12-13 · Todo número de balanceamento fica em `economy_data.gd` (`ITEMS`, `BUILDINGS`), nunca em cena/HUD/script solto.
 - 2026-12-13 · Preço de venda é fixo (+18/pão) por enquanto; preço dinâmico é hipótese, não decisão.
+- 2026-12-13 · **Foco da fase 1:** cadeias detalhadas (plantar → colher → moer → assar), não coleta bruta. Proposta: campos com estágios, moinho/padaria com fila. Plano: PLANO-0005.
+- 2026-12-13 · Transporte continua físico; estoque continua local por edifício.
+- 2026-12-13 · `economy_data.gd` tem dono por bloco: `ASSET_PATHS` (0003), receitas/colheita (0005).
 
 ## Aprendizados técnicos
 

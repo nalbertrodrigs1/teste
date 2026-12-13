@@ -6,6 +6,10 @@
 
 - 2026-12-13 · HUD é procedural (`_draw` de polígonos), sem `.tscn` nem Control nodes. — motivo: estilo tático próprio e ausência de dependência de tema. Não migrar para tema sem plano.
 - 2026-12-13 · Comunicação HUD → jogo só por sinais; HUD não chama `iso_world` direto.
+- 2026-12-13 · UI da fase 1 será **kit de texturas** gerado em `NoctAssetsForge2D/forge_ui.gd`; o Godot não desenha mais crome com polígonos. — motivo: pedido do humano + performance. Plano: PLANO-0004.
+- 2026-12-13 · `forge_ui.gd` é arquivo **novo**, separado do `forge_2d.gd` (dono: PLANO-0003). — motivo: permitir os dois chats em paralelo.
+- 2026-12-13 · Contrato de 13 sinais com `main.gd` deve ser preservado; `main.gd` não é editado pelo 0004.
+- 2026-12-13 · Minimapa: fundo estático pré-renderizado + atualização por mudança/10 Hz; nunca 60 Hz.
 
 ## Contrato HUD → main.gd (2026-12-13)
 
@@ -15,6 +19,7 @@
 
 - 2026-12-13 · `procedural_hud.gd` é o maior arquivo do projeto; mudanças de layout exigem teste visual em 1280×720 e em janela maior (o stretch é `expand`).
 - 2026-12-13 · Minimapa vive em arquivo separado, mas é instanciado/posicionado pelo HUD — mexer em um afeta o outro.
+- 2026-12-13 · HUD faz `refresh_all()` a cada 0,12 s (~8 Hz) e o minimapa redesenha todo frame; os dois são o maior custo de UI.
 
 ## Não repetir
 

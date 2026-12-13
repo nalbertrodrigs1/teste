@@ -1,25 +1,29 @@
 # HANDOFF — arte
 
-**Função de longo prazo:** identidade visual isométrica — sprites de edifícios/unidades, tiles, ícones e paleta consistentes com a leitura do HUD.
-**Atualizado em:** 2026-12-13 · **Último commit:** inicial · **Harness:** opencode
+**Função de longo prazo:** identidade visual isométrica — sprites de edifícios/unidades, tiles, ícones, kit de UI e paleta.
+**Atualizado em:** 2026-12-13 · **Último commit:** docs da fase 1 · **Harness:** opencode
 
 ## Estado atual
-- Todos os assets são PNGs em `assets/procedural/`: 5 tiles (grama, fértil, floresta, água, estrada), 8 edifícios, 3 unidades e 5 ícones de recurso.
-- Não há arquivo-fonte (PSD/Aseprite) versionado — os PNGs são a fonte atual.
-- Paleta por edifício definida em `economy_data.gd` (`color`/`accent`), usada também pelo HUD.
+- Designado dono do **PLANO-0003** (pipeline Forge2D → Godot).
+- Fonte: `C:\Users\Nalbert\Documents\NoctAssetsForge2D` — `forge_2d.gd` (988 linhas) gera 21 PNGs em `exports/`.
+- Os exports são **byte a byte idênticos** aos assets do jogo; a cópia é manual.
+- Forge2D **não é git** e não tem README. Forge3D/BB está vazio (PLANO-0006).
+- Formato: tiles 64×32, edifícios 64×64, unidades 32×32, ícones 24×24.
 
 ## Funcionando
-- Assets importam corretamente no Godot (`.import` versionados).
+- Geração headless do Forge2D; assets importam no jogo sem erro.
 
 ## Próximo passo (comece por aqui)
-1. Escrever o guia de estilo em `planos/em-desenvolvimento/artes/GUIA-DE-ESTILO.md`: projeção isométrica, escala de tile, direção de luz, contorno, sombra, paleta.
-2. Catalogar assets atuais (nome → uso → tamanho em tiles).
+1. `git init` + README + `.gitignore` no Forge2D.
+2. Manifesto + script de sync com hash.
+3. Revisão de qualidade e set da fase 1 (estágios de trigo, construção, dano, carga, estados ativos).
 
 ## Bloqueios / dúvidas para o humano
-- Tema/época da arte (medieval genérico? fantasia? histórico?) não definido.
+- Tema/época visual ainda não definido (medieval genérico? histórico? fantasia?).
+- O que exatamente o Forge3D/BB deve produzir (0006).
 
 ## Arquivos quentes
-- `assets/procedural/`, `planos/em-desenvolvimento/artes/`, paleta em `scripts/economy_data.gd`
+- `NoctAssetsForge2D/forge_2d.gd`, `exports/`, `assets/procedural/`
 
 ## Leitura obrigatória
-- `AGENTS.md` · `agentes/README.md` · `MEMORIA.md` deste agente
+- `AGENTS.md` · `agentes/README.md` · `MEMORIA.md` deste agente · `planos/em-execucao/PLANO-0003-assets-forge.md`

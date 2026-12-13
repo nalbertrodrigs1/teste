@@ -16,6 +16,9 @@
 ## Aprendizados técnicos
 
 - 2026-12-13 · Toda mudança em `step_world` precisa manter o teste de transporte físico verde (`saw_in_transit` e `bread_sold_total > 0`).
+- 2026-12-13 · `main.gd:72` redesenha o overlay inteiro todo frame; `iso_world.gd:509` recalcula 576 tiles e faz lookup de textura por string a cada redraw. São os alvos do PLANO-0002.
+- 2026-12-13 · HUD (`~8 Hz` de refresh) e minimapa (todo frame) pertencem ao PLANO-0004 — não otimizar aqui para evitar conflito.
+- 2026-12-13 · Rodada headless e com janela: console limpo. Log de `00:43:50` tem 1 assert falho (`Expected starter buildings`) e a execução seguinte passou — tratar como flake de inicialização.
 
 ## Não repetir
 

@@ -1,5 +1,7 @@
 # Planos
 
+Comece pelo **`ROADMAP.md`** — frentes da fase atual, donos e ordem de integração.
+
 Três pastas, três estados. Um plano existe em **apenas uma** delas.
 
 | Pasta | Significado | Quem move |

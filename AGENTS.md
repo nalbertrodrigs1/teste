@@ -14,6 +14,8 @@
 - Controle/input/câmera: `scripts/main.gd`
 - Teste de fumaça: `scripts/test_simulation.gd`
 
+**Fase atual:** 1 — protótipo → jogo apresentável (estabilidade, render leve, assets do Forge2D, UI minimalista, cadeias detalhadas). Frentes e ordem de integração em `planos/ROADMAP.md`.
+
 ## 2. Hierarquia
 
 ```text
@@ -111,6 +113,14 @@ docs(agentes): registra handoff da sessão de 2026-12-13
 - Antes de commitar: `git status`, `git diff --staged` e validar o projeto (ver seção 7).
 - Mensagem ruim = contexto perdido. Escreva para quem for ler em 3 meses.
 
+### Remoto e branches
+
+- Remoto: `origin` → `https://github.com/nalbertrodrigs1/teste.git`. `main` é a linha integrada; todo plano termina com merge + push.
+- Um plano = uma branch: `fix/plano-0002-estabilidade`, `feat/plano-0003-assets`, ...
+- Chats em paralelo **na mesma pasta**: comece com `git status` limpo, adicione arquivos por caminho (nunca `git add -A`) e commite antes de outro chat assumir. Mudança não commitada de outro chat não se toca.
+- Chats realmente simultâneos: use worktrees (`git worktree add ../teste-ui -b feat/plano-0004-ui`) e abra o chat na pasta do worktree. Cada worktree tem seu próprio `.godot/`.
+- Antes de começar: `git fetch` e crie/atualize a branch a partir da `main`.
+
 ## 7. Convenções técnicas
 
 - GDScript + Godot 4.8, renderer GL Compatibility — não trocar sem plano.
@@ -118,7 +128,11 @@ docs(agentes): registra handoff da sessão de 2026-12-13
 - Todos os números de economia ficam em `economy_data.gd`; **nada de balanceamento hardcoded** em cena ou HUD.
 - Estoque é **local por edifício** (`input_stock`/`output_stock`); não existe estoque global. Respeite esse modelo.
 - HUD e minimapa são desenhados por código (`_draw`), sem `.tscn`.
-- Validação rápida (com o Godot no `PATH`): `godot --headless --script scripts/test_simulation.gd` deve imprimir `ALL_TESTS_PASSED`.
+- Validação rápida (Godot local fora do `PATH`):
+  ```powershell
+  & "C:\Users\Nalbert\Documents\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://scripts/test_simulation.gd
+  ```
+  deve imprimir `ALL_TESTS_PASSED`.
 
 ## 8. Não faça
 
@@ -127,6 +141,13 @@ docs(agentes): registra handoff da sessão de 2026-12-13
 - Não apagar histórico — corrija com nova entrada datada.
 - Não commitar código que não roda.
 - Não sair da sessão sem handoff + commit.
+
+## 9. Ambiente local
+
+- **Godot:** `C:\Users\Nalbert\Documents\Godot\Godot_v4.8-stable_win64_console.exe` (não está no `PATH`).
+- **Logs de runtime:** `%APPDATA%\Godot\app_userdata\Cadeia & Logística 2D Isométrico\logs\`.
+- **Forge2D (fonte dos assets):** `C:\Users\Nalbert\Documents\NoctAssetsForge2D` — `forge_2d.gd` gera `exports/`.
+- **Forge3D/BB:** `C:\Users\Nalbert\Documents\NoctAssetForge3DBB` — vazio, papel em definição (PLANO-0006).
 
 ---
 
