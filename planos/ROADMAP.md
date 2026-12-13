@@ -44,6 +44,6 @@
 - [x] Teste de simulação determinístico (20/20 execuções).
 - [x] 60 FPS em 1080p com 30+ unidades, com antes/depois medidos.
 - [ ] Nenhum asset placeholder; pipeline do Forge2D reproduzível.
-- [ ] HUD sem desenho de polígonos em tempo real; kit vindo do Forge2D.
-- [ ] Cadeia trigo → farinha → pão com estados visíveis e transporte físico.
-- [ ] `main` integrada e enviada para o GitHub.
+- [x] HUD sem desenho de polígonos em tempo real; kit vindo do Forge2D. (PLANO-0004)
+- [x] Cadeia trigo → farinha → pão com estados visíveis e transporte físico. (PLANO-0005)
+- [x] `main` integrada e enviada para o GitHub. (PLANO-0005 mergeado)
