@@ -1,7 +1,7 @@
 # PLANO-0005 — Cadeias de produção detalhadas
 
-**Status:** aprovado · depende do PLANO-0002 (base estável)
-**Criado em:** 2026-12-13 · **Agentes:** economia (dono), gameplay (apoio)
+**Status:** entregue · depende do PLANO-0002 (base estável)
+**Criado em:** 2026-12-13 · **Concluído em:** 2026-12-13 · **Agentes:** economia (dono), gameplay (apoio)
 **Branch:** `feat/plano-0005-cadeias`
 **Objetivo:** transformar ciclos automáticos em cadeias gerenciáveis e visíveis: plantar trigo → colher → moer farinha → assar pão → vender.
 
@@ -35,14 +35,14 @@
 
 ## Passos
 
-- [ ] **1. Design (1 página):** validar com o humano os estados, tempos e o que o jogador decide.
-- [ ] **2. Dados:** `CROPS`, `RECIPES`, estágios e rendimentos em `economy_data.gd`.
-- [ ] **3. Fazenda:** campos com estágios, água no plantio, colheita e auto-replantio.
-- [ ] **4. Moinho e padaria:** filas, buffers e progresso; produção pausa se faltar insumo.
-- [ ] **5. Integração visual:** sprite/estado por estágio (assets do 0003).
-- [ ] **6. Inspetor:** estágio do campo, fila e gargalo.
-- [ ] **7. Teste:** simulação 120 s com plantio → venda e asserts de cada etapa.
-- [ ] **8. Fechar** HANDOFF/HISTORICO, commit e merge.
+- [x] **1. Design (1 página):** validado com o humano (auto-replantio ligado, 4 campos, tempos 3s/6s, rendimentos mantidos).
+- [x] **2. Dados:** `CROPS`, `RECIPES`, estágios e rendimentos em `economy_data.gd`.
+- [x] **3. Fazenda:** campos com estágios, água no plantio, colheita e auto-replantio.
+- [x] **4. Moinho e padaria:** filas, buffers e progresso; produção pausa se faltar insumo.
+- [x] **5. Integração visual:** `bldg_farm_active` / `bldg_windmill_active` conforme estado (assets do 0003).
+- [x] **6. Inspetor:** leitura simples no HUD atual (status_text, cycle_progress, estoques); detalhado depende do PLANO-0004.
+- [x] **7. Teste:** simulação 120 s com plantio → venda e asserts de cada etapa; `ALL_TESTS_PASSED`.
+- [x] **8. Fechar** HANDOFF/HISTORICO, commit e merge.
 
 ## Critério de pronto
 
@@ -54,6 +54,7 @@
 ## Registro
 
 - 2026-12-13 · plano criado; modelo inicial proposto, aguardando validação.
+- 2026-12-13 · concluído: CROPS/RECIPES, fazenda com 4 campos e estágios, moinho/padaria com filas de lotes, visual ativo, teste 120s ALL_TESTS_PASSED. Branch feat/plano-0005-cadeias.
 
 ## Prompt de abertura (colar no chat de gameplay/economia)
 

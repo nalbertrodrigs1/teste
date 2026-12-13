@@ -23,6 +23,7 @@
 - 2026-12-13 · **Foco da fase 1:** cadeias detalhadas (plantar → colher → moer → assar), não coleta bruta. Proposta: campos com estágios, moinho/padaria com fila. Plano: PLANO-0005.
 - 2026-12-13 · Transporte continua físico; estoque continua local por edifício.
 - 2026-12-13 · `economy_data.gd` tem dono por bloco: `ASSET_PATHS` (0003), receitas/colheita (0005).
+- 2026-12-13 · **PLANO-0005:** auto-replantio ligado, 4 campos/fazenda, estágios planted 3s + growing 6s, rendimentos mantidos (1 água→2 trigo; 2 trigo→2 farinha; 2 farinha+1 madeira→3 pão; +18 ouro/pão). Motivo: evitar microgestão e não alterar balanceamento da fase 1.
 
 ## Aprendizados técnicos
 
