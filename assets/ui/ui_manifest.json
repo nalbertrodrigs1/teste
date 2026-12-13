@@ -1,0 +1,248 @@
+{
+	"schema": 1,
+	"generator": "forge_ui.gd",
+	"generator_version": 1,
+	"count": 20,
+	"assets": [
+		{
+			"file": "ui_badge_army.png",
+			"category": "ui_badge",
+			"width": 19,
+			"height": 20,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Badge de exército",
+			"sha256": "9a2e05d1ffe9313da54cf3bb5ef5f037c658a4a902287ad95ed1478196444ffb"
+		},
+		{
+			"file": "ui_badge_gold.png",
+			"category": "ui_badge",
+			"width": 33,
+			"height": 20,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Badge de ouro",
+			"sha256": "4ba2817af14845def984b12155a19b2839b0190f35267d45132aee3b70fb5ae5"
+		},
+		{
+			"file": "ui_badge_wave.png",
+			"category": "ui_badge",
+			"width": 19,
+			"height": 20,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Badge de onda",
+			"sha256": "c886b327e41678f248b9f4a7da97fda0f4511dde14b26bd5c9f857b31b2c9745"
+		},
+		{
+			"file": "ui_bar_bg.png",
+			"category": "ui_bar",
+			"width": 120,
+			"height": 10,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Fundo de barra",
+			"sha256": "c3476f28fab79ec7e4d96304eb5629afd6b96169910d44ba4d31d33180ec642e"
+		},
+		{
+			"file": "ui_bar_hp.png",
+			"category": "ui_bar",
+			"width": 120,
+			"height": 10,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Barra de HP (vermelho)",
+			"sha256": "2a3c2a018be3df926b034a8785ba8ec1b9e50cc388d84bf9dd874760601dfa7c"
+		},
+		{
+			"file": "ui_bar_progress.png",
+			"category": "ui_bar",
+			"width": 120,
+			"height": 10,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Barra de progresso (ciano)",
+			"sha256": "0cdee44bd06480d159fa5f29b7c26e2ea24538c86a8e078fde9ef6e45d4b7810"
+		},
+		{
+			"file": "ui_btn_active.png",
+			"category": "ui_button",
+			"width": 96,
+			"height": 32,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Botão ativo/selecionado",
+			"sha256": "72a5c2b61b94aa2733f529969201872ec6df1471c29077871e6423c8d5398678"
+		},
+		{
+			"file": "ui_btn_disabled.png",
+			"category": "ui_button",
+			"width": 96,
+			"height": 32,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Botão desabilitado",
+			"sha256": "ccf4795d64bef912137005d2a70a4a574f9badb22c2ecc3314aa80be245011e1"
+		},
+		{
+			"file": "ui_btn_hover.png",
+			"category": "ui_button",
+			"width": 96,
+			"height": 32,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Botão com hover",
+			"sha256": "74ec0753e2f9f5718a8b80c00c7b7bf13de925315be693e9f0ed2ecf8a1f3d21"
+		},
+		{
+			"file": "ui_btn_normal.png",
+			"category": "ui_button",
+			"width": 96,
+			"height": 32,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Botão normal",
+			"sha256": "d428714dd899a0b9b4d69eb3e6505ca876e43155ac50eddea6daba5a032a1f79"
+		},
+		{
+			"file": "ui_btn_pressed.png",
+			"category": "ui_button",
+			"width": 96,
+			"height": 32,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Botão pressionado",
+			"sha256": "4ef94aa85bcdb8726659b7cbd33c777f65f021d8748574c2cd64f6e59d166298"
+		},
+		{
+			"file": "ui_cursor_default.png",
+			"category": "ui_cursor",
+			"width": 24,
+			"height": 24,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Cursor padrão",
+			"sha256": "332927cba258f43271cb94f8cb90eb324f9f95149549bce94e2468dc3a9d5342"
+		},
+		{
+			"file": "ui_cursor_select.png",
+			"category": "ui_cursor",
+			"width": 24,
+			"height": 24,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Cursor de seleção",
+			"sha256": "db6d8374949a7cf682d92a048268c2604b570a8f7da0220877434042b31e01ba"
+		},
+		{
+			"file": "ui_panel_dark.png",
+			"category": "ui_panel",
+			"width": 200,
+			"height": 120,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Painel escuro (tooltip, fundo secundário)",
+			"sha256": "1bdab5edecb31a0c2404dd6bb1994450f3c46f7fdc0e431ee0f70bf26c348f16"
+		},
+		{
+			"file": "ui_panel_minimap.png",
+			"category": "ui_panel",
+			"width": 160,
+			"height": 120,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Moldura do minimapa",
+			"sha256": "7acbde4aba8785155bda41f92fd50e3af6e04222c6bea4646296d44149d00fbd"
+		},
+		{
+			"file": "ui_panel_normal.png",
+			"category": "ui_panel",
+			"width": 200,
+			"height": 120,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Painel base do HUD (dock, inspetor, painéis)",
+			"sha256": "c6d526a69f3593349857eab70fb38274c5375376eb60ac3fee192eab1ac18c17"
+		},
+		{
+			"file": "ui_slot_empty.png",
+			"category": "ui_slot",
+			"width": 36,
+			"height": 36,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Slot vazio (ferramenta não selecionada)",
+			"sha256": "d4d90b7a8c044084536cb3276ddc6a381f67e674df0ae76e90ff38b692648d30"
+		},
+		{
+			"file": "ui_slot_filled.png",
+			"category": "ui_slot",
+			"width": 36,
+			"height": 36,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Slot ocupado (ferramenta selecionada)",
+			"sha256": "8c868a2dfee5d57cc1c48ce09d2cd381e3c18e6153bc876df481d88feb12da18"
+		},
+		{
+			"file": "ui_slot_hover.png",
+			"category": "ui_slot",
+			"width": 36,
+			"height": 36,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Slot com hover",
+			"sha256": "9a74ac1edbb143561a3d6bde24545fdce192d99b95e7d14ffe8261a8b70ecad9"
+		},
+		{
+			"file": "ui_tooltip.png",
+			"category": "ui_tooltip",
+			"width": 160,
+			"height": 56,
+			"anchor": {
+				"x": 0.0,
+				"y": 0.0
+			},
+			"usage": "Fundo do tooltip contextual",
+			"sha256": "dd171cb9d50880f3987b477357ceb9292699e1445595378f1deaab0e9d18dba6"
+		}
+	]
+}
