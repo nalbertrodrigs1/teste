@@ -8,7 +8,7 @@
 - Forge2D commitado e pushado (`019ca86` em `main`, remoto `https://github.com/nalbertrodrigs1/NoctAssetsForge2D.git`). Determinismo OK: 2 runs, 36 arquivos com hashes idênticos.
 - O jogo recebeu os 35 PNGs + `manifest.json` em `assets/procedural/` (PNGs + `.import` + `manifest.json`), sincronizado via `tools/sync_assets.ps1`.
 - Validação final: `sync_assets.ps1 -CheckOnly` → `CHECK_OK`, `validate_assets.gd` → `ALL_ASSETS_OK (35)`, `test_simulation.gd` → `ALL_TESTS_PASSED`.
-- Commit do jogo `ed42e3a` na branch `feat/plano-0007-detalhamento` (36 arquivos). **Ainda não mergeado na `main` nem pushado.** Próximo passo: merge + push.
+- Commit do jogo `ed42e3a` na branch `feat/plano-0007-detalhamento` (36 arquivos). **Merge na `main` e push feitos** (`8922426`).
 - Novos estados (trigo 0–3, estradas 1–3, construção 0/1, dano 0/1, fazenda/moinho ativos, carregador carregado) estão em `ASSET_PATHS`, mas **o gameplay ainda não os usa** — ficam para o PLANO-0005.
 
 ## Funcionando
