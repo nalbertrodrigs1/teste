@@ -1,0 +1,22 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+
+# Exportação (pode conter caminhos/credenciais de assinatura)
+export_presets.cfg
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Temporários
+*.tmp
+*.bak
+*.orig
