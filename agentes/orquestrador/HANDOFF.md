@@ -5,7 +5,7 @@
 
 ## Estado atual
 - **Fase 1** definida em `planos/ROADMAP.md`: 0002 console/render, 0003 assets Forge2D, 0004 UI minimalista, 0005 cadeias detalhadas, 0006 spike Forge3D.
-- Remoto `origin` conectado ao GitHub (repositório estava vazio); `main` local pronta para o primeiro push.
+- Remoto `origin` conectado e sincronizado; `main` publicada no GitHub (`1dd0a11`).
 - Projeto roda limpo em headless e com janela; único defeito observado é um **flake antigo** do teste de simulação.
 - Forge2D gera byte a byte os assets atuais; Forge3D/BB é **só referência** e o tema é **medieval genérico** (PLANO-0006 concluído).
 
