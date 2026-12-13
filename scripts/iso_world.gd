@@ -29,6 +29,9 @@ var auto_wave_enabled: bool = true
 var entities_layer: Node2D = null
 
 var _texture_cache: Dictionary = {}
+var _tile_centers: Array[Vector2] = []
+var _terrain_textures: Dictionary = {}
+var _road_texture: Texture2D = null
 var _next_building_id: int = 1
 var _next_carrier_id: int = 1
 var _next_unit_id: int = 1
@@ -49,6 +52,7 @@ func initialize_world() -> void:
 	pathfinder.setup(GRID_W, GRID_H)
 	_sync_all_pathfinder_tiles()
 	_setup_starter_settlement()
+	_prepare_tile_cache()
 	queue_redraw()
 
 
@@ -506,30 +510,42 @@ func _collect_border_walkable_tiles() -> Array[Vector2i]:
 	return tiles
 
 
+func _prepare_tile_cache() -> void:
+	# Pre-resolve texturas por tipo de terreno (elimina lookup por string por tile).
+	_terrain_textures.clear()
+	_terrain_textures[EconomyData.TerrainType.GRASS] = get_cached_texture("tile_grass")
+	_terrain_textures[EconomyData.TerrainType.FERTILE] = get_cached_texture("tile_fertile")
+	_terrain_textures[EconomyData.TerrainType.FOREST] = get_cached_texture("tile_forest")
+	_terrain_textures[EconomyData.TerrainType.WATER] = get_cached_texture("tile_water")
+	_road_texture = get_cached_texture("tile_road")
+
+	# Pre-calcula centros de todos os tiles (elimina IsoMath.tile_center_world por tile).
+	_tile_centers.clear()
+	for y: int in range(GRID_H):
+		for x: int in range(GRID_W):
+			_tile_centers.append(IsoMath.tile_center_world(Vector2i(x, y)))
+
+
 func _draw() -> void:
 	if terrain.is_empty():
 		return
 
 	for y: int in range(GRID_H):
 		for x: int in range(GRID_W):
-			var tile := Vector2i(x, y)
-			var center: Vector2 = IsoMath.tile_center_world(tile)
+			var idx: int = y * GRID_W + x
+			var center: Vector2 = _tile_centers[idx]
 			var t_type: int = int(terrain[y][x])
 
-			var tex_key: String = "tile_grass"
 			var fallback_col: Color = Color("3f7d3a")
 			match t_type:
 				EconomyData.TerrainType.FERTILE:
-					tex_key = "tile_fertile"
 					fallback_col = Color("527932")
 				EconomyData.TerrainType.FOREST:
-					tex_key = "tile_forest"
 					fallback_col = Color("285936")
 				EconomyData.TerrainType.WATER:
-					tex_key = "tile_water"
 					fallback_col = Color("1d6fa5")
 
-			var tile_tex: Texture2D = get_cached_texture(tex_key)
+			var tile_tex: Texture2D = _terrain_textures.get(t_type, null)
 			if tile_tex != null:
 				var sz: Vector2 = tile_tex.get_size()
 				draw_texture_rect(tile_tex, Rect2(center - sz * 0.5, sz), false)
@@ -545,11 +561,10 @@ func _draw() -> void:
 				elif t_type == EconomyData.TerrainType.FERTILE:
 					draw_line(center + Vector2(-8.0, 0.0), center + Vector2(8.0, 0.0), Color("84cc16", 0.35), 1.5)
 
-			if has_road(tile):
-				var road_tex: Texture2D = get_cached_texture("tile_road")
-				if road_tex != null:
-					var rsz: Vector2 = road_tex.get_size()
-					draw_texture_rect(road_tex, Rect2(center - rsz * 0.5, rsz), false)
+			if has_road(Vector2i(x, y)):
+				if _road_texture != null:
+					var rsz: Vector2 = _road_texture.get_size()
+					draw_texture_rect(_road_texture, Rect2(center - rsz * 0.5, rsz), false)
 				else:
 					var road_diamond: PackedVector2Array = IsoMath.tile_diamond(center, 0.68)
 					draw_colored_polygon(road_diamond, Color("94a3b8"))
