@@ -13,6 +13,7 @@
 | PLANO-0004 | UI minimalista (Forge2D) | interface | finalizar UI | `feat/plano-0004-ui` | pode começar pelo spec |
 | PLANO-0005 | Cadeias detalhadas | economia | protótipo (2ª rodada) | `feat/plano-0005-cadeias` | depende de 0002 |
 | PLANO-0006 | Papel do Forge3D/BB | orquestrador | — | — | concluído: só referência |
+| PLANO-0007 | Detalhamento dos assets | arte | detalhamento | `feat/plano-0007-detalhamento` | concluído: 35 assets detalhados, generator_version 3 |
 
 ## Dono de cada arquivo (evita conflito entre chats)
 
@@ -33,8 +34,9 @@
 
 1. **0002** → base estável e medida.
 2. **0003** → assets reais no lugar dos placeholders. *(concluído)*
-3. **0004** → UI consome o kit e elimina o desenho procedural.
-4. **0005** → gameplay novo em cima de base estável.
+3. **0007** → detalhamento dos 35 assets (fiadas, props, unidades, ícones). *(concluído, generator_version 3)*
+4. **0004** → UI consome o kit e elimina o desenho procedural.
+5. **0005** → gameplay novo em cima de base estável.
 
 ## Pronto quando (fim da fase 1)
 
