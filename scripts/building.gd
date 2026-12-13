@@ -592,7 +592,21 @@ func _draw() -> void:
 
 	var tex: Texture2D = null
 	if world_ref != null and world_ref.has_method("get_cached_texture"):
-		tex = world_ref.get_cached_texture("bldg_" + building_type)
+		var tex_key: String = "bldg_" + building_type
+		if building_type == "farm":
+			# Ativo se houver campo plantado, crescendo ou maduro
+			var active: bool = false
+			for f in farm_fields:
+				var s: String = String(f.get("stage", "empty"))
+				if s != "empty" and s != "harvested":
+					active = true
+					break
+			if active:
+				tex_key = "bldg_farm_active"
+		elif building_type == "windmill":
+			if cycle_progress > 0.0 and not is_paused:
+				tex_key = "bldg_windmill_active"
+		tex = world_ref.get_cached_texture(tex_key)
 
 	if tex != null:
 		var tex_size: Vector2 = tex.get_size()
