@@ -21,7 +21,7 @@
 - 13 sinais intactos; métodos `setup/refresh_all/set_selected_building/set_selected_soldiers/set_active_tool/show_toast` implementados.
 
 ## Próximo passo (continue por aqui)
-6. Layout minimalista: topo (ouro/onda/velocidade), dock inferior, inspetor contextual, minimapa, toast — sem elementos decorativos.
+6. Layout minimalista: topo (ouro/onda/velocidade), dock inferior, inspetor contextual, minimapa, toast — sem elementos decorativos. (concluído)
 7. Trocar `procedural_hud.gd`/`procedural_minimap.gd` pelo novo HUD; apagar código morto.
 8. Testar 1280×720 e 1920×1080, mouse e teclado; HANDOFF/HISTORICO + commit + push.
 
