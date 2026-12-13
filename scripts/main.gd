@@ -10,11 +10,13 @@ const STARTER_CENTER_TILE := Vector2i(11, 11)
 
 @onready var world: Node2D = $IsoWorld
 @onready var world_overlay: Node2D = $WorldOverlay
+@onready var animated_routes: Node2D = $AnimatedRoutes
 @onready var camera: Camera2D = $Camera2D
 @onready var hud: ProceduralHud = $ProceduralHud
 
 var _active_tool := "select"
 var _hovered_tile := Vector2i(-1, -1)
+var _prev_hovered_tile: Vector2i = Vector2i(-1, -1)
 var _selected_building: Object = null
 var _selected_soldiers: Array = []
 var _link_source_building: Object = null
@@ -63,13 +65,24 @@ func _ready() -> void:
 	hud.clear_selection_requested.connect(_clear_all_selection)
 
 
+var _overlay_dirty: bool = false
+
 func _process(delta: float) -> void:
 	_anim_time += delta
 	_update_keyboard_camera_pan(delta)
 	_update_hovered_tile()
 	_update_markers(delta)
 	_prune_invalid_selections()
-	world_overlay.queue_redraw()
+	# Redesenha o overlay apenas quando algo mudou (hover, selecao, marcadores,
+	# rotas). Nao faz queue_redraw() todo frame (PLANO-0002, passo 4).
+	if _overlay_dirty:
+		_overlay_dirty = false
+		world_overlay.queue_redraw()
+		_apply_animated_routes()
+		animated_routes.queue_redraw()
+
+func _mark_overlay_dirty() -> void:
+	_overlay_dirty = true
 
 
 func _update_keyboard_camera_pan(delta: float) -> void:
@@ -95,7 +108,10 @@ func _clamp_camera() -> void:
 
 func _update_hovered_tile() -> void:
 	var mouse_world := get_global_mouse_position()
-	_hovered_tile = IsoMath.world_to_tile(mouse_world)
+	var new_tile := IsoMath.world_to_tile(mouse_world)
+	if new_tile != _hovered_tile:
+		_hovered_tile = new_tile
+		_mark_overlay_dirty()
 
 
 func _update_markers(delta: float) -> void:
@@ -108,6 +124,7 @@ func _update_markers(delta: float) -> void:
 			if not reached or ttl > 1.4:
 				m["ttl"] = ttl
 				kept.append(m)
+	var markers_changed := kept.size() != _move_markers.size()
 	_move_markers = kept
 
 	if not _attack_marker.is_empty():
@@ -115,8 +132,12 @@ func _update_markers(delta: float) -> void:
 		var tgt: Object = _attack_marker["target"]
 		if ttl <= 0.0 or tgt == null or not is_instance_valid(tgt):
 			_attack_marker.clear()
+			markers_changed = true
 		else:
 			_attack_marker["ttl"] = ttl
+
+	if markers_changed:
+		_mark_overlay_dirty()
 
 
 func _prune_invalid_selections() -> void:
@@ -301,6 +322,7 @@ func _try_paint_road(tile: Vector2i) -> void:
 	if world.has_method("place_road"):
 		world.call("place_road", tile)
 		hud.refresh_all()
+	_mark_overlay_dirty()
 
 
 func _handle_connect_route_click(tile: Vector2i) -> void:
@@ -326,6 +348,7 @@ func _handle_connect_route_click(tile: Vector2i) -> void:
 			hud.refresh_all()
 			_link_source_building = null
 			_set_tool("select")
+		_mark_overlay_dirty()
 
 
 func _handle_demolish_click(tile: Vector2i) -> void:
@@ -336,6 +359,7 @@ func _handle_demolish_click(tile: Vector2i) -> void:
 		if world.has_method("demolish_building"):
 			world.call("demolish_building", b)
 		hud.refresh_all()
+		_mark_overlay_dirty()
 		return
 
 	if "roads" in world:
@@ -474,6 +498,7 @@ func _select_building(b: Object) -> void:
 	if _selected_building != null and ("is_selected" in _selected_building):
 		_selected_building.set("is_selected", true)
 	hud.set_selected_building(_selected_building)
+	_mark_overlay_dirty()
 
 
 func _select_soldiers(soldiers: Array) -> void:
@@ -486,6 +511,7 @@ func _select_soldiers(soldiers: Array) -> void:
 		if s != null and is_instance_valid(s) and ("is_selected" in s):
 			s.set("is_selected", true)
 	hud.set_selected_soldiers(_selected_soldiers)
+	_mark_overlay_dirty()
 
 
 func _clear_soldier_flags() -> void:
@@ -502,6 +528,7 @@ func _clear_all_selection() -> void:
 	_clear_soldier_flags()
 	hud.set_selected_building(null)
 	hud.set_selected_soldiers([])
+	_mark_overlay_dirty()
 
 
 func _set_tool(tool_id: String) -> void:
@@ -687,81 +714,10 @@ func _draw_hovered_tile_preview() -> void:
 
 
 func _draw_supply_routes() -> void:
-	if not ("buildings" in world):
-		return
-	var buildings: Array = world.get("buildings")
-
-	# In Connect Route mode, show all subtle existing routes
-	if _active_tool == "connect_route":
-		for b in buildings:
-			if not _is_valid_building(b) or not ("supply_targets" in b):
-				continue
-			var src_pos := IsoMath.tile_center_world(b.get("grid_pos")) + Vector2(0.0, -10.0)
-			var targets: Array = b.get("supply_targets")
-			for tgt in targets:
-				if not _is_valid_building(tgt):
-					continue
-				var dst_pos := IsoMath.tile_center_world(tgt.get("grid_pos")) + Vector2(0.0, -10.0)
-				_draw_animated_route_arrow(src_pos, dst_pos, Color(0.22, 0.78, 0.95, 0.35), 1.4)
-
-		# Live preview line from link source to hovered tile / building
-		if _is_valid_building(_link_source_building):
-			var s_pos := IsoMath.tile_center_world(_link_source_building.get("grid_pos")) + Vector2(0.0, -12.0)
-			var end_pos := get_global_mouse_position()
-			var hover_b: Object = world.call("get_building_at_tile", _hovered_tile) if world.has_method("get_building_at_tile") else null
-			var preview_col := Color("22d3ee")
-			if hover_b != null and hover_b != _link_source_building:
-				end_pos = IsoMath.tile_center_world(hover_b.get("grid_pos")) + Vector2(0.0, -12.0)
-				preview_col = Color("4ade80")
-			_draw_animated_route_arrow(s_pos, end_pos, preview_col, 2.4)
-
-	# Selected building outgoing & incoming routes
-	if _is_valid_building(_selected_building):
-		var sel_pos := IsoMath.tile_center_world(_selected_building.get("grid_pos")) + Vector2(0.0, -12.0)
-		var out_targets: Array = _selected_building.get("supply_targets") if "supply_targets" in _selected_building else []
-		for tgt in out_targets:
-			if not _is_valid_building(tgt):
-				continue
-			var dst_pos := IsoMath.tile_center_world(tgt.get("grid_pos")) + Vector2(0.0, -12.0)
-			_draw_animated_route_arrow(sel_pos, dst_pos, Color("22d3ee"), 2.4)
-
-		for b in buildings:
-			if not _is_valid_building(b) or b == _selected_building or not ("supply_targets" in b):
-				continue
-			var b_targets: Array = b.get("supply_targets")
-			if _selected_building in b_targets:
-				var in_pos := IsoMath.tile_center_world(b.get("grid_pos")) + Vector2(0.0, -12.0)
-				_draw_animated_route_arrow(in_pos, sel_pos, Color("fbbf24"), 1.8)
-
-
-func _draw_animated_route_arrow(from: Vector2, to: Vector2, col: Color, width: float) -> void:
-	var vec := to - from
-	var dist := vec.length()
-	if dist < 6.0:
-		return
-	var dir := vec / dist
-	var dash_len := 10.0
-	var gap_len := 8.0
-	var step := dash_len + gap_len
-	var offset := fmod(_anim_time * 42.0, step)
-
-	var d := offset - step
-	while d < dist - 8.0:
-		var seg_start := maxf(0.0, d)
-		var seg_end := minf(dist - 8.0, d + dash_len)
-		if seg_end > seg_start:
-			world_overlay.draw_line(from + dir * seg_start, from + dir * seg_end, col, width, true)
-		d += step
-
-	# Arrowhead near destination
-	var tip := to - dir * 6.0
-	var perp := Vector2(-dir.y, dir.x)
-	var head := PackedVector2Array([
-		tip,
-		tip - dir * 10.0 + perp * 5.0,
-		tip - dir * 10.0 - perp * 5.0,
-	])
-	world_overlay.draw_colored_polygon(head, col)
+	# As rotas animadas agora sao desenhadas pelo no AnimatedRoutes (separado
+	# do WorldOverlay, PLANO-0002, passo 4). Esta funcao fica vazia para evitar
+	# desenho duplicado.
+	pass
 
 
 func _draw_soldier_markers() -> void:
@@ -815,3 +771,84 @@ func _draw_closed_poly(pts: PackedVector2Array, col: Color, width: float) -> voi
 	var closed := pts.duplicate()
 	closed.append(pts[0])
 	world_overlay.draw_polyline(closed, col, width, true)
+
+
+# Coleta os dados das rotas animadas a partir do estado atual do mundo.
+# Chamado quando o overlay fica sujo (PLANO-0002, passo 4).
+func _collect_route_data() -> Array:
+	var routes: Array = []
+
+	if not ("buildings" in world):
+		return routes
+
+	var buildings: Array = world.get("buildings")
+	var sel: Object = _selected_building if is_instance_valid(_selected_building) else null
+
+	# Rotas de saida do edificio selecionado.
+	if sel != null and sel.has("supply_targets"):
+		var sel_pos := IsoMath.tile_center_world(sel.get("grid_pos")) + Vector2(0.0, -12.0)
+		for tgt in sel.get("supply_targets"):
+			if not _is_valid_building(tgt):
+				continue
+			var dst_pos := IsoMath.tile_center_world(tgt.get("grid_pos")) + Vector2(0.0, -12.0)
+			routes.append({
+				"from": sel_pos,
+				"to": dst_pos,
+				"color": Color("22d3ee"),
+				"width": 2.4,
+				"target_building": sel,
+			})
+
+	# Rotas de entrada para o edificio selecionado.
+	for b in buildings:
+		if not _is_valid_building(b) or b == sel or not b.has("supply_targets"):
+			continue
+		var targets: Array = b.get("supply_targets")
+		if sel in targets:
+			var in_pos := IsoMath.tile_center_world(b.get("grid_pos")) + Vector2(0.0, -12.0)
+			var sel_pos := IsoMath.tile_center_world(sel.get("grid_pos")) + Vector2(0.0, -12.0)
+			routes.append({
+				"from": in_pos,
+				"to": sel_pos,
+				"color": Color("fbbf24"),
+				"width": 1.8,
+				"source_building": sel,
+			})
+
+	# Todas as rotas (modo conectar rota).
+	if _active_tool == "connect_route":
+		for b in buildings:
+			if not _is_valid_building(b) or not b.has("supply_targets"):
+				continue
+			var src_pos := IsoMath.tile_center_world(b.get("grid_pos")) + Vector2(0.0, -10.0)
+			for tgt in b.get("supply_targets"):
+				if not _is_valid_building(tgt):
+					continue
+				var dst_pos := IsoMath.tile_center_world(tgt.get("grid_pos")) + Vector2(0.0, -10.0)
+				routes.append({
+					"from": src_pos,
+					"to": dst_pos,
+					"color": Color(0.22, 0.78, 0.95, 0.35),
+					"width": 1.4,
+				})
+
+	# Preview de link da origem para o hover.
+	if _is_valid_building(_link_source_building):
+		var s_pos := IsoMath.tile_center_world(_link_source_building.get("grid_pos")) + Vector2(0.0, -12.0)
+		var hover_b: Object = world.call("get_building_at_tile", _hovered_tile) if world.has_method("get_building_at_tile") else null
+		var end_pos := get_global_mouse_position()
+		var col := Color("22d3ee")
+		if hover_b != null and hover_b != _link_source_building:
+			end_pos = IsoMath.tile_center_world(hover_b.get("grid_pos")) + Vector2(0.0, -12.0)
+			col = Color("4ade80")
+		routes.append({
+			"from": s_pos,
+			"to": end_pos,
+			"color": col,
+			"width": 2.4,
+		})
+
+	return routes
+
+func _apply_animated_routes() -> void:
+	animated_routes.call("set_routes", _collect_route_data())
