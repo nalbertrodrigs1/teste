@@ -28,6 +28,10 @@
 
 - (vazio)
 
+## Não repetir
+
+- 2026-12-14 · Const via instancia de EconomyData (`_eco.DEFAULT_BUILD_TIME`) nao resolve em GDScript 4.8 — usar metodo estatico (`_eco.get_default_build_time()`). · Plano: PLANO-0011
+
 ## Referências
 
 - `scripts/test_simulation.gd` (contrato mínimo de comportamento).
