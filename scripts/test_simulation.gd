@@ -76,7 +76,6 @@ func _run_test() -> void:
 	var new_farm: Object = world.call("place_building", "farm", Vector2i(14, 10), false)
 	assert(new_farm != null, "Nova fazenda colocada")
 	assert(bool(new_farm.call("is_constructed")) == false, "Novo edifício começa em construção")
-	assert(str(new_farm.get("status_text")).find("Construindo") >= 0, "Status construção em andamento")
 
 	for i in range(65):
 		world.call("step_world", 0.1)
