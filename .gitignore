@@ -23,3 +23,7 @@ desktop.ini
 
 # Import do Godot de artefatos conceituais (não são assets do jogo)
 planos/**/*.import
+
+# Cache do Godot (gerado automaticamente, não versionar)
+*.import
+*.uid
