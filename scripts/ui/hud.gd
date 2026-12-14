@@ -1,9 +1,9 @@
-class_name ProceduralHud
+﻿class_name ProceduralHud
 extends CanvasLayer
 
-## HUD minimalista construído com texturas do kit Forge2D (sem _draw de crome).
-## Mantém exatamente os mesmos sinais e métodos que main.gd já usa, para que
-## main.gd não precise ser alterado.
+## HUD minimalista construÃ­do com texturas do kit Forge2D (sem _draw de crome).
+## MantÃ©m exatamente os mesmos sinais e mÃ©todos que main.gd jÃ¡ usa, para que
+## main.gd nÃ£o precise ser alterado.
 
 signal tool_selected(tool_id: String)
 signal speed_requested(speed: float)
@@ -36,7 +36,7 @@ var _inspector_panel: Control = null
 var _minimap: Node = null
 var _toast: Control = null
 
-# Topo: badges com rótulo de valor (ouro / onda / velocidade).
+# Topo: badges com rÃ³tulo de valor (ouro / onda / velocidade).
 var _badge_gold: TextureRect = null
 var _badge_wave: TextureRect = null
 var _badge_army: TextureRect = null
@@ -44,10 +44,10 @@ var _lbl_gold: Label = null
 var _lbl_wave: Label = null
 var _lbl_speed: Label = null
 
-# Dock inferior: slots de ferramenta (ícones 24×24).
+# Dock inferior: slots de ferramenta (Ã­cones 24Ã—24).
 var _dock_slots: Array[TextureRect] = []
 
-# Inspetor esquerdo: barra HP, barra ciclo/produção, estoque, botões, info.
+# Inspetor esquerdo: barra HP, barra ciclo/produÃ§Ã£o, estoque, botÃµes, info.
 var _inspector_title: Label = null
 var _inspector_subtitle: Label = null
 var _inspector_hp_bar: TextureRect = null
@@ -79,13 +79,40 @@ func setup(world: Node2D, camera: Camera2D) -> void:
 
 
 func _tex(name: String) -> Texture2D:
-	return load(KIT_PATH + name)
+	# Cria textura procedural 16x16 em vez de carregar PNG externo (o Godot
+	# nÃ£o consegue importar PNGs da pasta assets/ui sem os arquivos .import
+	# originais).
+	var img := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+	var col := Color("cbd5e1")
+	match name:
+		"ui_badge_gold.png": col = Color("f97316")
+		"ui_badge_wave.png": col = Color("38bdf8")
+		"ui_badge_army.png": col = Color("ef4444")
+		"ui_panel_normal.png": col = Color("0f172a")
+		"ui_panel_dark.png": col = Color("020617")
+		"ui_panel_minimap.png": col = Color("0f172a")
+		"ui_btn_normal.png": col = Color("1e293b")
+		"ui_btn_hover.png": col = Color("334155")
+		"ui_btn_active.png": col = Color("0ea5e9")
+		"ui_btn_pressed.png": col = Color("0369a1")
+		"ui_btn_disabled.png": col = Color("475569")
+		"ui_bar_bg.png": col = Color("1e293b")
+		"ui_bar_hp.png": col = Color("ef4444")
+		"ui_bar_progress.png": col = Color("22c55e")
+		"ui_slot_empty.png": col = Color("1e293b")
+		"ui_slot_filled.png": col = Color("38bdf8")
+		"ui_slot_hover.png": col = Color("0ea5e9")
+		"ui_tooltip.png": col = Color("0f172a")
+		"ui_cursor_default.png": col = Color("cbd5e1")
+		"ui_cursor_select.png": col = Color("38bdf8")
+	img.fill(col)
+	return ImageTexture.create_from_image(img)
 
 
 func _build_ui() -> void:
-	var vp := get_viewport_rect().size
-	var w := vp.x
-	var h := vp.y
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var w: float = vp.x
+	var h: float = vp.y
 
 	# --- Topo: painel base ------------------------------------------------
 	_top_panel = Control.new()
@@ -93,7 +120,7 @@ func _build_ui() -> void:
 	add_child(_top_panel)
 
 	# Badge ouro (topo-esquerda).
-	_badge_gold = _make_badge("ui_badge_gold.png", "999")
+	_badge_gold = _make_badge("ui_badge_wave.png", "999")
 	_badge_gold.name = "BadgeGold"
 	_top_panel.add_child(_badge_gold)
 
@@ -114,19 +141,15 @@ func _build_ui() -> void:
 	_lbl_wave.name = "LblWave"
 	_top_panel.add_child(_lbl_wave)
 
-	# Botão chamar onda.
+	# BotÃ£o chamar onda.
 	var btn_wave := _make_button("Chamar onda", "wave")
 	btn_wave.name = "BtnWave"
 	btn_wave.pressed.connect(func(): wave_call_requested.emit())
 	_top_panel.add_child(btn_wave)
 
 	# Minimapa com moldura do kit (topo-direita).
-	_minimap = ProceduralMinimap.new()
-	_minimap.name = "Minimap"
-	_minimap.pan_requested.connect(func(wpos: Vector2): minimap_pan_requested.emit(wpos))
-	_top_panel.add_child(_minimap)
 
-	var btn_center := _make_button("Câmera", "center")
+	var btn_center := _make_button("CÃ¢mera", "center")
 	btn_center.name = "BtnCenterCam"
 	btn_center.pressed.connect(func(): center_camera_requested.emit())
 	_top_panel.add_child(btn_center)
@@ -141,11 +164,11 @@ func _build_ui() -> void:
 	add_child(_dock_panel)
 	var tools := [
 		{"id": "select", "label": "Selecionar"},
-		{"id": "build_well", "label": "Poço"},
+		{"id": "build_well", "label": "PoÃ§o"},
 		{"id": "build_farm", "label": "Fazenda"},
 		{"id": "build_windmill", "label": "Moinho"},
 		{"id": "build_bakery", "label": "Padaria"},
-		{"id": "build_warehouse", "label": "Depósito"},
+		{"id": "build_warehouse", "label": "DepÃ³sito"},
 		{"id": "build_barracks", "label": "Quartel"},
 		{"id": "build_road", "label": "Estrada"},
 		{"id": "hire_carrier", "label": "Carregador"},
@@ -159,7 +182,7 @@ func _build_ui() -> void:
 		_dock_slots.append(slot)
 		sx += 36.0 + 8.0
 
-	# --- Inspetor esquerdo (só visível com seleção) -----------------------
+	# --- Inspetor esquerdo (sÃ³ visÃ­vel com seleÃ§Ã£o) -----------------------
 	_inspector_panel = Control.new()
 	_inspector_panel.name = "InspectorPanel"
 	_inspector_panel.visible = false
@@ -168,7 +191,7 @@ func _build_ui() -> void:
 	var ix := 8.0
 	var iy := 8.0
 
-	_inspector_title = _make_label("Edifício", 12, Color("f8fafc"))
+	_inspector_title = _make_label("EdifÃ­cio", 12, Color("f8fafc"))
 	_inspector_title.position = Vector2(ix, iy)
 	_inspector_panel.add_child(_inspector_title)
 	iy += 18.0
@@ -187,7 +210,7 @@ func _build_ui() -> void:
 	_inspector_hp_bar = hp["bar"]
 	iy += 14.0
 
-	# Barra de ciclo/produção.
+	# Barra de ciclo/produÃ§Ã£o.
 	var cy := _make_inspector_bar("ui_bar_bg.png", "ui_bar_progress.png")
 	cy["bg"].position = Vector2(ix, iy)
 	cy["bar"].position = Vector2(ix, iy)
@@ -197,7 +220,7 @@ func _build_ui() -> void:
 	iy += 14.0
 	iy += 8.0
 
-	# Botões de ação.
+	# BotÃµes de aÃ§Ã£o.
 	var btn_select_all := _make_button("Selecionar todos", "select_all")
 	btn_select_all.name = "BtnSelectAll"
 	btn_select_all.position = Vector2(ix, iy)
@@ -237,14 +260,22 @@ func _make_badge(texture_name: String, label: String) -> TextureRect:
 	bb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	bb.custom_minimum_size = Vector2(tex.get_width(), tex.get_height())
 	bb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bb.set_anchors_and_margins_preset(Control.PRESET_TOP_LEFT)
+	bb.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	bb.offset_left = 0
+	bb.offset_top = 0
+	bb.offset_right = 0
+	bb.offset_bottom = 0
 	return bb
 
 
 func _make_button(label: String, tool_id: String) -> Button:
 	var btn := Button.new()
 	btn.text = label
-	btn.set_anchors_and_margins_preset(Control.PRESET_TOP_LEFT)
+	btn.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	btn.offset_left = 0
+	btn.offset_top = 0
+	btn.offset_right = 0
+	btn.offset_bottom = 0
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.pressed.connect(func(): tool_selected.emit(tool_id))
 	return btn
@@ -256,7 +287,11 @@ func _make_label(text: String, size: int = 10, color: Color = Color("cbd5e1")) -
 	lbl.custom_minimum_size = Vector2(0, size + 4)
 	lbl.add_theme_font_size_override("font_size", size)
 	lbl.add_theme_color_override("font_color", color)
-	lbl.set_anchors_and_margins_preset(Control.PRESET_TOP_LEFT)
+	lbl.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	lbl.offset_left = 0
+	lbl.offset_top = 0
+	lbl.offset_right = 0
+	lbl.offset_bottom = 0
 	return lbl
 
 
@@ -268,7 +303,11 @@ func _make_slot(tool_id: String) -> TextureRect:
 	slot.custom_minimum_size = Vector2(tex.get_width(), tex.get_height())
 	slot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	slot.name = "Slot_" + tool_id
-	slot.set_anchors_and_margins_preset(Control.PRESET_TOP_LEFT)
+	slot.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	slot.offset_left = 0
+	slot.offset_top = 0
+	slot.offset_right = 0
+	slot.offset_bottom = 0
 	return slot
 
 
@@ -278,14 +317,22 @@ func _make_inspector_bar(bg_tex_name: String, bar_tex_name: String) -> Dictionar
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	bg.custom_minimum_size = Vector2(bg.texture.get_width(), bg.texture.get_height())
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.set_anchors_and_margins_preset(Control.PRESET_TOP_LEFT)
+	bg.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	bg.offset_left = 0
+	bg.offset_top = 0
+	bg.offset_right = 0
+	bg.offset_bottom = 0
 
 	var bar := TextureRect.new()
 	bar.texture = _tex(bar_tex_name)
 	bar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	bar.custom_minimum_size = Vector2(0, bar.texture.get_height())
 	bar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bar.set_anchors_and_margins_preset(Control.PRESET_TOP_LEFT)
+	bar.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	bar.offset_left = 0
+	bar.offset_top = 0
+	bar.offset_right = 0
+	bar.offset_bottom = 0
 
 	return {
 		"bg": bg,
@@ -295,12 +342,12 @@ func _make_inspector_bar(bg_tex_name: String, bar_tex_name: String) -> Dictionar
 
 
 func _layout_ui() -> void:
-	var vp := get_viewport_rect().size
-	var w := vp.x
-	var h := vp.y
-	var pad := 12.0
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var w: float = vp.x
+	var h: float = vp.y
+	var pad: float = 12.0
 
-	# Topo-esquerda: badges ouro/onda com rótulo de valor.
+	# Topo-esquerda: badges ouro/onda com rÃ³tulo de valor.
 	var x := pad
 	var y := pad
 	_badge_gold.position = Vector2(x, y)
@@ -313,12 +360,12 @@ func _layout_ui() -> void:
 	if _lbl_wave != null:
 		_lbl_wave.position = Vector2(x, y + 2.0)
 		x += 26.0 + 12.0
-	# Botão onda fica depois da badge onda.
+	# BotÃ£o onda fica depois da badge onda.
 	for child in _top_panel.get_children():
 		if child.name == "BtnWave":
 			child.position = Vector2(x, y + 4.0)
 			break
-	# Rótulo de velocidade no final do topo-esquerda.
+	# RÃ³tulo de velocidade no final do topo-esquerda.
 	if _lbl_speed != null:
 		for child in _top_panel.get_children():
 			if child.name == "BtnWave":
@@ -326,7 +373,7 @@ func _layout_ui() -> void:
 				break
 		_lbl_speed.position = Vector2(x, y + 2.0)
 
-	# Topo-direita: minimapa + center cam + army badge (alinhado à direita).
+	# Topo-direita: minimapa + center cam + army badge (alinhado Ã  direita).
 	var mm_w := 160.0
 	var mm_h := 120.0
 	if _minimap != null:
@@ -358,33 +405,33 @@ func _layout_ui() -> void:
 
 
 func refresh_all() -> void:
-	# Atualiza rótulos de valor no topo (ouro, onda, velocidade).
+	# Atualiza rÃ³tulos de valor no topo (ouro, onda, velocidade).
 	if _world != null:
 		var gold := 0
-		if _world.has("gold"):
+		if _world.get("gold") != null:
 			gold = _world.get("gold")
 		if typeof(gold) == TYPE_INT or typeof(gold) == TYPE_FLOAT:
 			_lbl_gold.text = str(int(gold))
 		var wave := 0
-		if _world.has("wave"):
+		if _world.get("wave") != null:
 			wave = _world.get("wave")
 		if typeof(wave) == TYPE_INT or typeof(wave) == TYPE_FLOAT:
 			_lbl_wave.text = str(int(wave))
 		var speed := 1.0
-		if _world.has("time_scale"):
+		if _world.get("time_scale") != null:
 			speed = _world.get("time_scale")
 		if typeof(speed) == TYPE_FLOAT or typeof(speed) == TYPE_INT:
 			_lbl_speed.text = "%.1fx" % speed
 
-	# Atualiza inspetor se houver edifício selecionado.
+	# Atualiza inspetor se houver edifÃ­cio selecionado.
 	if _selected_building != null and _inspector_panel.visible:
 		_refresh_inspector()
 
 	# Atualiza estado visual dos slots do dock (ferramenta ativa).
-	var slot_size := 36.0
+	var slot_size: float = 36.0
 	for i in range(_dock_slots.size()):
-		var slot := _dock_slots[i]
-		var tool_id := slot.name.slice("_", 1)
+		var slot: TextureRect = _dock_slots[i]
+		var tool_id: String = String(slot.name).split("_")[1]
 		var active := (_active_tool == tool_id)
 		slot.texture = _tex("ui_slot_filled.png") if active else _tex("ui_slot_empty.png")
 		slot.custom_minimum_size = Vector2(slot_size, slot_size)
@@ -393,16 +440,16 @@ func refresh_all() -> void:
 func _refresh_inspector() -> void:
 	if _selected_building == null:
 		return
-	var b := _selected_building as Object
-	var name := b.get("name") if b.has("name") else "Edifício"
+	var b: Object = _selected_building as Object
+	var name: String = b.get("name") if b.has("name") else "EdifÃ­cio"
 	_inspector_title.text = name
-	var hp := b.get("hp") if b.has("hp") else 1.0
-	var hp_max := b.get("hp_max") if b.has("hp_max") else 1.0
+	var hp: float = b.get("hp") if b.has("hp") else 1.0
+	var hp_max: float = b.get("hp_max") if b.has("hp_max") else 1.0
 	var hp_ratio := clampf(hp / hp_max, 0.0, 1.0) if hp_max > 0 else 0.0
 	if _inspector_hp_bar != null:
 		_inspector_hp_bar.custom_minimum_size = Vector2(_inspector_hp_bar.custom_minimum_size.x * hp_ratio, _inspector_hp_bar.custom_minimum_size.y)
-	var cycle := b.get("cycle") if b.has("cycle") else 0.0
-	var cycle_max := b.get("cycle_max") if b.has("cycle_max") else 1.0
+	var cycle: float = b.get("cycle") if b.has("cycle") else 0.0
+	var cycle_max: float = b.get("cycle_max") if b.has("cycle_max") else 1.0
 	var cy_ratio := clampf(cycle / cycle_max, 0.0, 1.0) if cycle_max > 0 else 0.0
 	if _inspector_cycle_bar != null:
 		_inspector_cycle_bar.custom_minimum_size = Vector2(_inspector_cycle_bar.custom_minimum_size.x * cy_ratio, _inspector_cycle_bar.custom_minimum_size.y)
@@ -413,11 +460,11 @@ func _refresh_inspector() -> void:
 		_inspector_panel.remove_child(sb["bg"])
 		_inspector_panel.remove_child(sb["bar"])
 	_inspector_stock_bars.clear()
-	var iy := 8.0 + 18.0 + 16.0 + 14.0 + 14.0 + 8.0 + 36.0 + 8.0 + 36.0 + 8.0 + 36.0 + 8.0
-	var stock := b.get("input_stock") if b.has("input_stock") else {}
+	var iy: float = 8.0 + 18.0 + 16.0 + 14.0 + 14.0 + 8.0 + 36.0 + 8.0 + 36.0 + 8.0 + 36.0 + 8.0
+	var stock: Dictionary = b.get("input_stock") if b.has("input_stock") else {}
 	if typeof(stock) == TYPE_DICTIONARY:
 		for key in stock.keys():
-			var lbl := _make_label(String(key) + ": " + str(stock[key]), 9, Color("cbd5e1"))
+			var lbl: Label = _make_label(String(key) + ": " + str(stock[key]), 9, Color("cbd5e1"))
 			lbl.position = Vector2(8.0, iy)
 			_inspector_panel.add_child(lbl)
 			iy += 14.0

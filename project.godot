@@ -54,3 +54,8 @@ cam_right={
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+
+[autoload]
+
+IsoMath="res://scripts/iso_math.gd"
+EconomyData="res://scripts/economy_data.gd"

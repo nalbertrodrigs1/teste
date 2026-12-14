@@ -8,11 +8,16 @@ const ZOOM_STEP := 0.12
 const PAN_SPEED := 520.0
 const STARTER_CENTER_TILE := Vector2i(11, 11)
 
+# Instâncias das classes de dados (carregadas via preload para quebrar
+# o círculo vicioso de class_name não registrada).
+var _math = preload("res://scripts/iso_math.gd").new()
+var _eco = preload("res://scripts/economy_data.gd").new()
+
 @onready var world: Node2D = $IsoWorld
 @onready var world_overlay: Node2D = $WorldOverlay
 @onready var animated_routes: Node2D = $AnimatedRoutes
 @onready var camera: Camera2D = $Camera2D
-@onready var hud: ProceduralHud = $ProceduralHud
+@onready var hud = $ProceduralHud
 
 var _active_tool := "select"
 var _hovered_tile := Vector2i(-1, -1)
@@ -46,7 +51,7 @@ func _ready() -> void:
 	world_overlay.z_index = 100
 	world_overlay.draw.connect(_on_world_overlay_draw)
 
-	camera.position = IsoMath.tile_center_world(STARTER_CENTER_TILE)
+	camera.position = _math.tile_center_world(STARTER_CENTER_TILE)
 	camera.zoom = Vector2.ONE
 
 	hud.setup(world, camera)
@@ -108,7 +113,7 @@ func _clamp_camera() -> void:
 
 func _update_hovered_tile() -> void:
 	var mouse_world := get_global_mouse_position()
-	var new_tile := IsoMath.world_to_tile(mouse_world)
+	var new_tile := _math.world_to_tile(mouse_world)
 	if new_tile != _hovered_tile:
 		_hovered_tile = new_tile
 		_mark_overlay_dirty()
@@ -232,8 +237,8 @@ func _handle_hotkey(ke: InputEventKey) -> void:
 
 
 func _building_for_hotkey(hk: String) -> String:
-	for b_id in EconomyData.BUILD_ORDER:
-		var def := EconomyData.get_building_def(b_id)
+	for b_id in _eco.BUILD_ORDER:
+		var def := _eco.get_building_def(b_id)
 		if str(def.get("hotkey", "")) == hk:
 			return b_id
 	return "select"
@@ -267,7 +272,7 @@ func _handle_mouse_button(mb: InputEventMouseButton) -> void:
 			return
 
 		var world_pos := get_global_mouse_position()
-		var tile := IsoMath.world_to_tile(world_pos)
+		var tile := _math.world_to_tile(world_pos)
 
 		match _active_tool:
 			"select":
@@ -282,7 +287,7 @@ func _handle_mouse_button(mb: InputEventMouseButton) -> void:
 			"demolish":
 				_handle_demolish_click(tile)
 			_:
-				if EconomyData.BUILDINGS.has(_active_tool):
+				if _eco.BUILDINGS.has(_active_tool):
 					world.call("place_building", _active_tool, tile)
 					hud.refresh_all()
 
@@ -298,7 +303,7 @@ func _handle_mouse_motion(mm: InputEventMouseMotion) -> void:
 		return
 
 	if _is_painting_roads:
-		var tile := IsoMath.world_to_tile(get_global_mouse_position())
+		var tile := _math.world_to_tile(get_global_mouse_position())
 		_try_paint_road(tile)
 		return
 
@@ -417,7 +422,7 @@ func _handle_single_select_click(world_pos: Vector2) -> void:
 			_select_soldiers([unit])
 		return
 
-	var tile := IsoMath.world_to_tile(world_pos)
+	var tile := _math.world_to_tile(world_pos)
 	var b: Object = world.call("get_building_at_tile", tile) if world.has_method("get_building_at_tile") else null
 	if b != null:
 		_select_building(b)
@@ -436,7 +441,7 @@ func _issue_soldier_right_click_command(world_pos: Vector2) -> void:
 		hud.show_toast("Ordem de ataque emitida!", Color("ef4444"))
 		return
 
-	var base_tile := IsoMath.world_to_tile(world_pos)
+	var base_tile := _math.world_to_tile(world_pos)
 	if world.has_method("is_in_bounds") and not bool(world.call("is_in_bounds", base_tile)):
 		return
 
@@ -467,7 +472,7 @@ func _is_walkable_tile(tile: Vector2i) -> bool:
 		if tile.y >= 0 and tile.y < terrain.size():
 			var row: Array = terrain[tile.y]
 			if tile.x >= 0 and tile.x < row.size():
-				if int(row[tile.x]) == EconomyData.TerrainType.WATER:
+				if int(row[tile.x]) == _eco.TerrainType.WATER:
 					return false
 	return true
 
@@ -571,7 +576,7 @@ func _on_hud_wave_call_requested() -> void:
 
 
 func _on_hud_center_camera_requested() -> void:
-	camera.position = IsoMath.tile_center_world(STARTER_CENTER_TILE)
+	camera.position = _math.tile_center_world(STARTER_CENTER_TILE)
 	camera.zoom = Vector2.ONE
 
 
@@ -657,9 +662,9 @@ func _entity_world_pos(entity: Object) -> Vector2:
 	if "pos" in entity:
 		return entity.get("pos")
 	if "grid_tile" in entity:
-		return IsoMath.tile_center_world(entity.get("grid_tile"))
+		return _math.tile_center_world(entity.get("grid_tile"))
 	if "grid_pos" in entity:
-		return IsoMath.tile_center_world(entity.get("grid_pos"))
+		return _math.tile_center_world(entity.get("grid_pos"))
 	return Vector2.ZERO
 
 
@@ -677,8 +682,8 @@ func _draw_hovered_tile_preview() -> void:
 	if not in_bounds:
 		return
 
-	var center := IsoMath.tile_center_world(_hovered_tile)
-	var diamond := IsoMath.tile_diamond(center, 0.96)
+	var center := _math.tile_center_world(_hovered_tile)
+	var diamond := _math.tile_diamond(center, 0.96)
 	var col := Color(0.85, 0.95, 1.0, 0.35)
 	var fill := Color(0.85, 0.95, 1.0, 0.06)
 
@@ -694,16 +699,16 @@ func _draw_hovered_tile_preview() -> void:
 	elif _active_tool == "connect_route":
 		col = Color(0.15, 0.90, 0.95, 0.85)
 		fill = Color(0.15, 0.90, 0.95, 0.16)
-	elif EconomyData.BUILDINGS.has(_active_tool):
+	elif _eco.BUILDINGS.has(_active_tool):
 		var can_build := false
 		if world.has_method("can_place_building"):
 			can_build = bool(world.call("can_place_building", _active_tool, _hovered_tile))
 		col = Color(0.20, 0.95, 0.45, 0.92) if can_build else Color(0.96, 0.25, 0.25, 0.90)
 		fill = Color(col.r, col.g, col.b, 0.24)
 
-		var def := EconomyData.get_building_def(_active_tool)
+		var def := _eco.get_building_def(_active_tool)
 		var fp := float(def.get("footprint", 0.8))
-		var inner_d := IsoMath.tile_diamond(center, fp)
+		var inner_d := _math.tile_diamond(center, fp)
 		_draw_closed_poly(inner_d, col, 1.4)
 
 		var font := ThemeDB.fallback_font
@@ -723,9 +728,9 @@ func _draw_supply_routes() -> void:
 func _draw_soldier_markers() -> void:
 	var pulse := 0.5 + 0.5 * sin(_anim_time * 8.0)
 	for m in _move_markers:
-		var center := IsoMath.tile_center_world(m["tile"])
+		var center := _math.tile_center_world(m["tile"])
 		var scale := 0.25 + 0.12 * pulse
-		var d := IsoMath.tile_diamond(center, scale)
+		var d := _math.tile_diamond(center, scale)
 		_draw_closed_poly(d, Color(0.15, 0.90, 1.0, 0.85), 1.8)
 		world_overlay.draw_circle(center, 2.4, Color("22d3ee"))
 
@@ -786,11 +791,11 @@ func _collect_route_data() -> Array:
 
 	# Rotas de saida do edificio selecionado.
 	if sel != null and sel.has("supply_targets"):
-		var sel_pos := IsoMath.tile_center_world(sel.get("grid_pos")) + Vector2(0.0, -12.0)
+		var sel_pos := _math.tile_center_world(sel.get("grid_pos")) + Vector2(0.0, -12.0)
 		for tgt in sel.get("supply_targets"):
 			if not _is_valid_building(tgt):
 				continue
-			var dst_pos := IsoMath.tile_center_world(tgt.get("grid_pos")) + Vector2(0.0, -12.0)
+			var dst_pos := _math.tile_center_world(tgt.get("grid_pos")) + Vector2(0.0, -12.0)
 			routes.append({
 				"from": sel_pos,
 				"to": dst_pos,
@@ -801,12 +806,12 @@ func _collect_route_data() -> Array:
 
 	# Rotas de entrada para o edificio selecionado.
 	for b in buildings:
-		if not _is_valid_building(b) or b == sel or not b.has("supply_targets"):
+		if not _is_valid_building(b) or b == sel or b.get("supply_targets") == null:
 			continue
 		var targets: Array = b.get("supply_targets")
 		if sel in targets:
-			var in_pos := IsoMath.tile_center_world(b.get("grid_pos")) + Vector2(0.0, -12.0)
-			var sel_pos := IsoMath.tile_center_world(sel.get("grid_pos")) + Vector2(0.0, -12.0)
+			var in_pos := _math.tile_center_world(b.get("grid_pos")) + Vector2(0.0, -12.0)
+			var sel_pos := _math.tile_center_world(sel.get("grid_pos")) + Vector2(0.0, -12.0)
 			routes.append({
 				"from": in_pos,
 				"to": sel_pos,
@@ -820,11 +825,11 @@ func _collect_route_data() -> Array:
 		for b in buildings:
 			if not _is_valid_building(b) or not b.has("supply_targets"):
 				continue
-			var src_pos := IsoMath.tile_center_world(b.get("grid_pos")) + Vector2(0.0, -10.0)
+			var src_pos := _math.tile_center_world(b.get("grid_pos")) + Vector2(0.0, -10.0)
 			for tgt in b.get("supply_targets"):
 				if not _is_valid_building(tgt):
 					continue
-				var dst_pos := IsoMath.tile_center_world(tgt.get("grid_pos")) + Vector2(0.0, -10.0)
+				var dst_pos := _math.tile_center_world(tgt.get("grid_pos")) + Vector2(0.0, -10.0)
 				routes.append({
 					"from": src_pos,
 					"to": dst_pos,
@@ -834,12 +839,12 @@ func _collect_route_data() -> Array:
 
 	# Preview de link da origem para o hover.
 	if _is_valid_building(_link_source_building):
-		var s_pos := IsoMath.tile_center_world(_link_source_building.get("grid_pos")) + Vector2(0.0, -12.0)
+		var s_pos := _math.tile_center_world(_link_source_building.get("grid_pos")) + Vector2(0.0, -12.0)
 		var hover_b: Object = world.call("get_building_at_tile", _hovered_tile) if world.has_method("get_building_at_tile") else null
 		var end_pos := get_global_mouse_position()
 		var col := Color("22d3ee")
 		if hover_b != null and hover_b != _link_source_building:
-			end_pos = IsoMath.tile_center_world(hover_b.get("grid_pos")) + Vector2(0.0, -12.0)
+			end_pos = _math.tile_center_world(hover_b.get("grid_pos")) + Vector2(0.0, -12.0)
 			col = Color("4ade80")
 		routes.append({
 			"from": s_pos,

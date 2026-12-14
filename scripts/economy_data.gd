@@ -1,5 +1,5 @@
 class_name EconomyData
-extends RefCounted
+extends Node
 
 enum TerrainType {
 	GRASS,

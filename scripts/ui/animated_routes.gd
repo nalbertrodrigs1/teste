@@ -7,7 +7,7 @@ extends Node2D
 
 signal routes_changed()
 
-var _routes: Array[Dictionary] = []  # {from: Vector2, to: Vector2, color: Color, width: float}
+var _routes: Array = []  # {from: Vector2, to: Vector2, color: Color, width: float}
 var _hovered_building: Object = null
 var _link_source: Object = null
 var _selected_building: Object = null

@@ -1,17 +1,21 @@
 class_name Carrier
 extends Node2D
 
+# Instâncias das classes de dados (preload para quebrar círculo vicioso).
+var _eco = preload("res://scripts/economy_data.gd").new()
+var _math = preload("res://scripts/iso_math.gd").new()
+
 enum State { IDLE, TO_PICKUP, TO_DELIVER, RETURNING }
 
 var carrier_id: int = 0
-var home_building: Building = null
+var home_building: Object = null
 var world_ref: Node = null
 
 var state: State = State.IDLE
 var carrying_item: String = ""
 var carrying_amount: int = 0
-var source_building: Building = null
-var target_building: Building = null
+var source_building: Object = null
+var target_building: Object = null
 
 var grid_tile: Vector2i = Vector2i.ZERO
 var path: Array[Vector2i] = []
@@ -25,7 +29,7 @@ var _reserved_source_amt: int = 0
 var _reserved_target_amt: int = 0
 
 
-func init_carrier(id: int, home: Building, world: Node) -> void:
+func init_carrier(id: int, home: Object, world: Node) -> void:
 	carrier_id = id
 	home_building = home
 	world_ref = world
@@ -43,7 +47,7 @@ func init_carrier(id: int, home: Building, world: Node) -> void:
 
 	if is_instance_valid(home):
 		grid_tile = home.grid_pos
-		position = IsoMath.tile_center_world(grid_tile)
+		position = _math.tile_center_world(grid_tile)
 	status_text = "Aguardando carga"
 	queue_redraw()
 
@@ -147,7 +151,7 @@ func _step_to_pickup(dt: float) -> void:
 
 	_set_path(deliver_path)
 	state = State.TO_DELIVER
-	status_text = "Levando %s (%d)" % [EconomyData.get_item_name(carrying_item), carrying_amount]
+	status_text = "Levando %s (%d)" % [_eco.get_item_name(carrying_item), carrying_amount]
 	queue_redraw()
 
 
@@ -219,7 +223,7 @@ func _try_acquire_job() -> bool:
 
 func _try_producer_job() -> bool:
 	var best_item: String = ""
-	var best_target: Building = null
+	var best_target: Object = null
 	var best_amount: int = 0
 	var best_dist: int = 999999
 
@@ -229,12 +233,12 @@ func _try_producer_job() -> bool:
 		if avail <= 0:
 			continue
 
-		var candidates: Array[Building] = _gather_target_candidates(home_building, item_id)
-		for dst: Building in candidates:
+		var candidates: Array = _gather_target_candidates(home_building, item_id)
+		for dst: Object in candidates:
 			var free_space: int = dst.get_free_input_space(item_id)
 			if free_space <= 0:
 				continue
-			var amount: int = mini(EconomyData.CARRIER_CAPACITY, mini(avail, free_space))
+			var amount: int = mini(_eco.CARRIER_CAPACITY, mini(avail, free_space))
 			if amount <= 0:
 				continue
 			var d: int = _manhattan(grid_tile, home_building.grid_pos) + _manhattan(home_building.grid_pos, dst.grid_pos)
@@ -254,8 +258,8 @@ func _try_producer_job() -> bool:
 
 func _try_warehouse_job() -> bool:
 	# 1. Push from warehouse output_stock -> linked supply_targets (or compatible consumers)
-	var best_src: Building = null
-	var best_dst: Building = null
+	var best_src: Object = null
+	var best_dst: Object = null
 	var best_item: String = ""
 	var best_amt: int = 0
 	var best_dist: int = 999999
@@ -265,12 +269,12 @@ func _try_warehouse_job() -> bool:
 		var avail: int = home_building.get_available_output(item_id)
 		if avail <= 0:
 			continue
-		var push_targets: Array[Building] = _gather_warehouse_push_targets(item_id)
-		for dst: Building in push_targets:
+		var push_targets: Array = _gather_warehouse_push_targets(item_id)
+		for dst: Object in push_targets:
 			var free_space: int = dst.get_free_input_space(item_id)
 			if free_space <= 0:
 				continue
-			var amount: int = mini(EconomyData.CARRIER_CAPACITY, mini(avail, free_space))
+			var amount: int = mini(_eco.CARRIER_CAPACITY, mini(avail, free_space))
 			var d: int = _manhattan(grid_tile, home_building.grid_pos) + _manhattan(home_building.grid_pos, dst.grid_pos)
 			if d < best_dist and _paths_valid(grid_tile, home_building.grid_pos, dst.grid_pos):
 				best_dist = d
@@ -285,7 +289,7 @@ func _try_warehouse_job() -> bool:
 	# 2. Pull from producers linked to warehouse -> warehouse input_stock
 	var world_buildings: Array = world_ref.get("buildings")
 	for b_var: Variant in world_buildings:
-		var src: Building = b_var as Building
+		var src: Object = b_var as Object
 		if not _is_building_valid(src) or src == home_building:
 			continue
 		if bool(src.def.get("is_warehouse", false)):
@@ -301,7 +305,7 @@ func _try_warehouse_job() -> bool:
 			var free_space: int = home_building.get_free_input_space(item_id)
 			if free_space <= 0:
 				continue
-			var amount: int = mini(EconomyData.CARRIER_CAPACITY, mini(avail, free_space))
+			var amount: int = mini(_eco.CARRIER_CAPACITY, mini(avail, free_space))
 			var d: int = _manhattan(grid_tile, src.grid_pos) + _manhattan(src.grid_pos, home_building.grid_pos)
 			if d < best_dist and _paths_valid(grid_tile, src.grid_pos, home_building.grid_pos):
 				best_dist = d
@@ -316,20 +320,20 @@ func _try_warehouse_job() -> bool:
 	return false
 
 
-func _gather_target_candidates(src: Building, item_id: String) -> Array[Building]:
-	var result: Array[Building] = []
+func _gather_target_candidates(src: Object, item_id: String) -> Array:
+	var result: Array = []
 	if not src.supply_targets.is_empty():
-		for t: Building in src.supply_targets:
+		for t: Object in src.supply_targets:
 			if _is_building_valid(t) and t.get_free_input_space(item_id) > 0:
 				result.append(t)
 		return result
 
 	# Auto-discover nearest compatible consumers or warehouses if no explicit link
 	var world_buildings: Array = world_ref.get("buildings")
-	var consumers: Array[Building] = []
-	var warehouses: Array[Building] = []
+	var consumers: Array = []
+	var warehouses: Array = []
 	for b_var: Variant in world_buildings:
-		var b: Building = b_var as Building
+		var b: Object = b_var as Object
 		if not _is_building_valid(b) or b == src:
 			continue
 		if b.get_free_input_space(item_id) <= 0:
@@ -345,17 +349,17 @@ func _gather_target_candidates(src: Building, item_id: String) -> Array[Building
 	return result
 
 
-func _gather_warehouse_push_targets(item_id: String) -> Array[Building]:
-	var result: Array[Building] = []
+func _gather_warehouse_push_targets(item_id: String) -> Array:
+	var result: Array = []
 	if not home_building.supply_targets.is_empty():
-		for t: Building in home_building.supply_targets:
+		for t: Object in home_building.supply_targets:
 			if _is_building_valid(t) and not bool(t.def.get("is_warehouse", false)) and t.get_free_input_space(item_id) > 0:
 				result.append(t)
 		return result
 
 	var world_buildings: Array = world_ref.get("buildings")
 	for b_var: Variant in world_buildings:
-		var b: Building = b_var as Building
+		var b: Object = b_var as Object
 		if not _is_building_valid(b) or b == home_building:
 			continue
 		if bool(b.def.get("is_warehouse", false)):
@@ -365,7 +369,7 @@ func _gather_warehouse_push_targets(item_id: String) -> Array[Building]:
 	return result
 
 
-func _start_job(src: Building, dst: Building, item_id: String, amount: int) -> bool:
+func _start_job(src: Object, dst: Object, item_id: String, amount: int) -> bool:
 	var pickup_path: Array[Vector2i] = _find_path(grid_tile, src.grid_pos)
 	if pickup_path.is_empty():
 		return false
@@ -382,7 +386,7 @@ func _start_job(src: Building, dst: Building, item_id: String, amount: int) -> b
 	_reserved_target_amt = amount
 	_set_path(pickup_path)
 	state = State.TO_PICKUP
-	status_text = "Buscando %s" % EconomyData.get_item_name(item_id)
+	status_text = "Buscando %s" % _eco.get_item_name(item_id)
 	queue_redraw()
 	return true
 
@@ -398,7 +402,7 @@ func _paths_valid(from_tile: Vector2i, src_tile: Vector2i, dst_tile: Vector2i) -
 func _find_path(from_tile: Vector2i, to_tile: Vector2i) -> Array[Vector2i]:
 	if world_ref == null:
 		return []
-	var pf: GridPathfinder = world_ref.get("pathfinder") as GridPathfinder
+	var pf: Object = world_ref.get("pathfinder") as Object
 	if pf == null:
 		return []
 	return pf.find_path(from_tile, to_tile, true)
@@ -424,7 +428,7 @@ func _move_along_path(dt: float) -> bool:
 
 	while remaining > 0.0 and path_idx < path.size():
 		var target_tile: Vector2i = path[path_idx]
-		var target_world: Vector2 = IsoMath.tile_center_world(target_tile)
+		var target_world: Vector2 = _math.tile_center_world(target_tile)
 		var delta: Vector2 = target_world - position
 		var dist: float = delta.length()
 		if dist <= remaining:
@@ -434,14 +438,14 @@ func _move_along_path(dt: float) -> bool:
 			path_idx += 1
 		else:
 			position += delta * (remaining / dist)
-			grid_tile = IsoMath.world_to_tile(position)
+			grid_tile = _math.world_to_tile(position)
 			remaining = 0.0
 
 	queue_redraw()
 	return path_idx >= path.size()
 
 
-func _is_building_valid(b: Building) -> bool:
+func _is_building_valid(b: Object) -> bool:
 	return b != null and is_instance_valid(b) and not b.is_queued_for_deletion() and b.hp > 0.0
 
 
@@ -478,7 +482,7 @@ func _draw() -> void:
 		draw_arc(Vector2(0.0, -10.0), 3.6, 0.0, TAU, 12, Color("78350f"), 1.0)
 
 	if carrying_amount > 0:
-		var item_col: Color = EconomyData.get_item_color(carrying_item)
+		var item_col: Color = _eco.get_item_color(carrying_item)
 		var crate_rect := Rect2(-4.5, -20.0, 9.0, 7.0)
 		draw_rect(crate_rect, item_col)
 		draw_rect(crate_rect, Color(0.08, 0.08, 0.1), false, 1.2)

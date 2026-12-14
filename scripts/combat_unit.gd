@@ -1,12 +1,16 @@
 class_name CombatUnit
 extends Node2D
 
+# Instâncias das classes de dados (preload para quebrar círculo vicioso).
+var _eco = preload("res://scripts/economy_data.gd").new()
+var _math = preload("res://scripts/iso_math.gd").new()
+
 enum Team { PLAYER, ENEMY }
 enum UnitState { IDLE, MOVING, ENGAGING, DEAD }
 
 var unit_id: int = 0
 var team: Team = Team.PLAYER
-var home_barracks: Building = null
+var home_barracks: Object = null
 var world_ref: Node = null
 
 var state: UnitState = UnitState.IDLE
@@ -24,7 +28,7 @@ var path: Array[Vector2i] = []
 var path_idx: int = 0
 
 var target_unit: CombatUnit = null
-var target_building: Building = null
+var target_building: Object = null
 var has_manual_order: bool = false
 var manual_dest: Vector2i = Vector2i.ZERO
 var is_selected: bool = false:
@@ -39,14 +43,14 @@ var _repath_timer: float = 0.0
 var _last_goal_tile: Vector2i = Vector2i(-1, -1)
 
 
-func init_unit(id: int, unit_team: Team, start_tile: Vector2i, world: Node, barracks: Building = null) -> void:
+func init_unit(id: int, unit_team: Team, start_tile: Vector2i, world: Node, barracks: Object = null) -> void:
 	unit_id = id
 	team = unit_team
 	grid_tile = start_tile
 	world_ref = world
 	home_barracks = barracks
 
-	var stats: Dictionary = EconomyData.SOLDIER_STATS if team == Team.PLAYER else EconomyData.RAIDER_STATS
+	var stats: Dictionary = _eco.SOLDIER_STATS if team == Team.PLAYER else _eco.RAIDER_STATS
 	max_hp = float(stats.get("max_hp", 100.0))
 	hp = max_hp
 	attack_damage = float(stats.get("attack", 15.0))
@@ -67,7 +71,7 @@ func init_unit(id: int, unit_team: Team, start_tile: Vector2i, world: Node, barr
 	_repath_timer = 0.0
 	_last_goal_tile = Vector2i(-1, -1)
 
-	position = IsoMath.tile_center_world(start_tile)
+	position = _math.tile_center_world(start_tile)
 	queue_redraw()
 
 
@@ -77,7 +81,7 @@ func command_move(dest_tile: Vector2i) -> void:
 
 	var target_tile: Vector2i = dest_tile
 	if world_ref != null:
-		var pf: GridPathfinder = world_ref.get("pathfinder") as GridPathfinder
+		var pf: Object = world_ref.get("pathfinder") as Object
 		if pf != null and not pf.is_walkable(target_tile):
 			var nearest: Vector2i = pf.find_nearest_walkable(target_tile, 4)
 			if nearest.x != -1:
@@ -207,7 +211,7 @@ func _compute_path_to(goal_tile: Vector2i) -> void:
 		path = [goal_tile]
 		path_idx = 0
 		return
-	var pf: GridPathfinder = world_ref.get("pathfinder") as GridPathfinder
+	var pf: Object = world_ref.get("pathfinder") as Object
 	if pf == null:
 		path = [goal_tile]
 		path_idx = 0
@@ -231,7 +235,7 @@ func _move_along_path(dt: float) -> bool:
 
 	while remaining > 0.0 and path_idx < path.size():
 		var target_tile: Vector2i = path[path_idx]
-		var target_world: Vector2 = IsoMath.tile_center_world(target_tile)
+		var target_world: Vector2 = _math.tile_center_world(target_tile)
 		var delta: Vector2 = target_world - position
 		var dist: float = delta.length()
 		if dist > 0.001:
@@ -243,7 +247,7 @@ func _move_along_path(dt: float) -> bool:
 			path_idx += 1
 		else:
 			position += delta * (remaining / dist)
-			grid_tile = IsoMath.world_to_tile(position)
+			grid_tile = _math.world_to_tile(position)
 			remaining = 0.0
 
 	queue_redraw()
@@ -278,14 +282,14 @@ func _find_nearest_unit_in_list(list: Array, range_tiles: float) -> CombatUnit:
 	return best
 
 
-func _find_nearest_building() -> Building:
+func _find_nearest_building() -> Object:
 	if world_ref == null:
 		return null
 	var list: Array = world_ref.get("buildings")
-	var best: Building = null
+	var best: Object = null
 	var best_dist: float = INF
 	for b_var: Variant in list:
-		var b: Building = b_var as Building
+		var b: Object = b_var as Object
 		if not _is_building_alive(b):
 			continue
 		var d: float = _grid_distance_to_world(b.position)
@@ -316,13 +320,13 @@ func _face_world(target_pos: Vector2) -> void:
 
 
 func _grid_distance_to_world(world_pos: Vector2) -> float:
-	var g_self: Vector2 = IsoMath.world_to_grid(position)
-	var g_other: Vector2 = IsoMath.world_to_grid(world_pos)
+	var g_self: Vector2 = _math.world_to_grid(position)
+	var g_other: Vector2 = _math.world_to_grid(world_pos)
 	return g_self.distance_to(g_other)
 
 
 func _grid_distance_to_tile(tile: Vector2i) -> float:
-	var g_self: Vector2 = IsoMath.world_to_grid(position)
+	var g_self: Vector2 = _math.world_to_grid(position)
 	var g_tile := Vector2(float(tile.x) + 0.5, float(tile.y) + 0.5)
 	return g_self.distance_to(g_tile)
 
@@ -331,7 +335,7 @@ func _is_unit_alive(u: CombatUnit) -> bool:
 	return u != null and is_instance_valid(u) and not u.is_queued_for_deletion() and u.state != UnitState.DEAD and u.hp > 0.0
 
 
-func _is_building_alive(b: Building) -> bool:
+func _is_building_alive(b: Object) -> bool:
 	return b != null and is_instance_valid(b) and not b.is_queued_for_deletion() and b.hp > 0.0
 
 

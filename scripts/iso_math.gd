@@ -1,5 +1,5 @@
 class_name IsoMath
-extends RefCounted
+extends Node
 
 const TILE_WIDTH := 64.0
 const TILE_HEIGHT := 32.0

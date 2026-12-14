@@ -3,20 +3,29 @@ extends Node2D
 
 signal economy_changed()
 signal toast_requested(message: String, color: Color)
-signal building_destroyed(building: Building)
+signal building_destroyed(building)
 signal wave_started(wave_num: int, enemy_count: int)
 
 const GRID_W := 24
 const GRID_H := 24
 
+# Carrega as classes dependentes antes de compilar, para evitar o círculo
+# vicioso onde iso_world.gd falha e nenhuma class_name é registrada.
+const _Building: Script = preload("res://scripts/building.gd")
+const _Carrier: Script = preload("res://scripts/carrier.gd")
+const _CombatUnit: Script = preload("res://scripts/combat_unit.gd")
+const _GridPathfinder: Script = preload("res://scripts/pathfinder.gd")
+const _EconomyData: Script = preload("res://scripts/economy_data.gd")
+const _IsoMath: Script = preload("res://scripts/iso_math.gd")
+
 var terrain: Array = []
 var roads: Dictionary = {}
 var building_grid: Dictionary = {}
-var buildings: Array[Building] = []
-var carriers: Array[Carrier] = []
-var soldiers: Array[CombatUnit] = []
-var enemies: Array[CombatUnit] = []
-var pathfinder: GridPathfinder = GridPathfinder.new()
+var buildings: Array = []
+var carriers: Array = []
+var soldiers: Array = []
+var enemies: Array = []
+var pathfinder = _GridPathfinder.new()
 
 var gold: int = 450
 var bread_sold_total: int = 0
@@ -81,24 +90,24 @@ func step_world(dt: float) -> void:
 			spawn_raider_wave()
 			wave_timer = maxf(22.0, 42.0 - float(wave_number) * 1.5)
 
-	for b: Building in buildings.duplicate():
+	for b: Object in buildings.duplicate():
 		if is_instance_valid(b) and not b.is_queued_for_deletion() and b.hp > 0.0:
 			b.step_production(dt)
 
-	for c: Carrier in carriers.duplicate():
+	for c: Object in carriers.duplicate():
 		if not is_instance_valid(c) or c.is_queued_for_deletion():
 			carriers.erase(c)
 			continue
 		c.step_carrier(dt)
 
-	for s: CombatUnit in soldiers.duplicate():
-		if not is_instance_valid(s) or s.is_queued_for_deletion() or s.state == CombatUnit.UnitState.DEAD:
+	for s: Object in soldiers.duplicate():
+		if not is_instance_valid(s) or s.is_queued_for_deletion() or s.state == 3:
 			soldiers.erase(s)
 			continue
 		s.step_combat(dt)
 
-	for e: CombatUnit in enemies.duplicate():
-		if not is_instance_valid(e) or e.is_queued_for_deletion() or e.state == CombatUnit.UnitState.DEAD:
+	for e: Object in enemies.duplicate():
+		if not is_instance_valid(e) or e.is_queued_for_deletion() or e.state == 3:
 			enemies.erase(e)
 			continue
 		e.step_combat(dt)
@@ -108,7 +117,7 @@ func get_cached_texture(key: String) -> Texture2D:
 	if _texture_cache.has(key):
 		return _texture_cache[key] as Texture2D
 
-	var path: String = String(EconomyData.ASSET_PATHS.get(key, ""))
+	var path: String = String(_EconomyData.ASSET_PATHS.get(key, ""))
 	if path == "":
 		_texture_cache[key] = null
 		return null
@@ -142,22 +151,22 @@ func is_in_bounds(tile: Vector2i) -> bool:
 func can_place_building(type_id: String, tile: Vector2i) -> bool:
 	if not is_in_bounds(tile):
 		return false
-	if EconomyData.get_building_def(type_id).is_empty():
+	if _EconomyData.get_building_def(type_id).is_empty():
 		return false
 	if terrain.is_empty():
 		return false
-	if int(terrain[tile.y][tile.x]) == EconomyData.TerrainType.WATER:
+	if int(terrain[tile.y][tile.x]) == _EconomyData.TerrainType.WATER:
 		return false
 	if building_grid.has(tile):
 		return false
 	return true
 
 
-func place_building(type_id: String, tile: Vector2i, free: bool = false) -> Building:
+func place_building(type_id: String, tile: Vector2i, free: bool = false) -> Object:
 	if not can_place_building(type_id, tile):
 		return null
 
-	var def: Dictionary = EconomyData.get_building_def(type_id)
+	var def: Dictionary = _EconomyData.get_building_def(type_id)
 	var cost: int = int(def.get("cost", 0))
 	if not free and gold < cost:
 		toast_requested.emit("Ouro insuficiente!", Color.TOMATO)
@@ -170,8 +179,8 @@ func place_building(type_id: String, tile: Vector2i, free: bool = false) -> Buil
 		roads.erase(tile)
 
 	_ensure_entities_layer()
-	var b := Building.new()
-	var is_fertile: bool = (int(terrain[tile.y][tile.x]) == EconomyData.TerrainType.FERTILE)
+	var b: Object = _Building.new()
+	var is_fertile: bool = (int(terrain[tile.y][tile.x]) == _EconomyData.TerrainType.FERTILE)
 	b.init_building(_next_building_id, type_id, tile, self, is_fertile)
 	_next_building_id += 1
 
@@ -193,7 +202,7 @@ func place_building(type_id: String, tile: Vector2i, free: bool = false) -> Buil
 	return b
 
 
-func demolish_building(b: Building) -> void:
+func demolish_building(b: Object) -> void:
 	if b == null or not is_instance_valid(b) or b.is_queued_for_deletion():
 		return
 	var refund: int = int(b.def.get("cost", 0)) / 2
@@ -206,16 +215,16 @@ func demolish_building(b: Building) -> void:
 func place_road(tile: Vector2i, free: bool = false) -> bool:
 	if not is_in_bounds(tile):
 		return false
-	if int(terrain[tile.y][tile.x]) == EconomyData.TerrainType.WATER:
+	if int(terrain[tile.y][tile.x]) == _EconomyData.TerrainType.WATER:
 		return false
 	if building_grid.has(tile) or has_road(tile):
 		return false
-	if not free and gold < EconomyData.ROAD_COST:
+	if not free and gold < _EconomyData.ROAD_COST:
 		toast_requested.emit("Ouro insuficiente para estrada!", Color.TOMATO)
 		return false
 
 	if not free:
-		gold -= EconomyData.ROAD_COST
+		gold -= _EconomyData.ROAD_COST
 
 	roads[tile] = true
 	pathfinder.set_tile_state(tile, true, true)
@@ -234,20 +243,20 @@ func remove_road(tile: Vector2i) -> bool:
 	return true
 
 
-func hire_carrier(b: Building) -> Carrier:
+func hire_carrier(b: Object) -> Object:
 	if b == null or not is_instance_valid(b) or b.is_queued_for_deletion() or b.hp <= 0.0:
 		return null
-	if gold < EconomyData.CARRIER_HIRE_COST:
+	if gold < _EconomyData.CARRIER_HIRE_COST:
 		toast_requested.emit("Ouro insuficiente para carregador!", Color.TOMATO)
 		return null
 
-	gold -= EconomyData.CARRIER_HIRE_COST
-	var c: Carrier = _spawn_carrier_for(b)
+	gold -= _EconomyData.CARRIER_HIRE_COST
+	var c: Object = _spawn_carrier_for(b)
 	economy_changed.emit()
 	return c
 
 
-func link_buildings(src: Building, dst: Building) -> bool:
+func link_buildings(src: Object, dst: Object) -> bool:
 	if src == null or dst == null or not is_instance_valid(src) or not is_instance_valid(dst):
 		return false
 	if src == dst or src.hp <= 0.0 or dst.hp <= 0.0:
@@ -265,8 +274,8 @@ func spawn_raider_wave(count_override: int = -1) -> void:
 	_ensure_entities_layer()
 	for i: int in range(count):
 		var tile: Vector2i = spawn_tiles[(i * 7 + wave_number * 3) % spawn_tiles.size()]
-		var raider := CombatUnit.new()
-		raider.init_unit(_next_unit_id, CombatUnit.Team.ENEMY, tile, self, null)
+		var raider: Object = _CombatUnit.new()
+		raider.init_unit(_next_unit_id, 1, tile, self, null)
 		_next_unit_id += 1
 		entities_layer.add_child(raider)
 		enemies.append(raider)
@@ -275,16 +284,16 @@ func spawn_raider_wave(count_override: int = -1) -> void:
 	toast_requested.emit("Onda %d: %d invasores!" % [wave_number, count], Color.ORANGE_RED)
 
 
-func get_building_at_tile(tile: Vector2i) -> Building:
-	return building_grid.get(tile, null) as Building
+func get_building_at_tile(tile: Vector2i) -> Object:
+	return building_grid.get(tile, null) as Object
 
 
-func get_unit_at_world(world_pos: Vector2, radius: float = 20.0) -> CombatUnit:
-	var best: CombatUnit = null
+func get_unit_at_world(world_pos: Vector2, radius: float = 20.0) -> Object:
+	var best: Object = null
 	var best_dist: float = radius
 
-	for s: CombatUnit in soldiers:
-		if not is_instance_valid(s) or s.state == CombatUnit.UnitState.DEAD:
+	for s: Object in soldiers:
+		if not is_instance_valid(s) or s.state == 3:
 			continue
 		var d: float = s.position.distance_to(world_pos)
 		if d <= best_dist:
@@ -294,8 +303,8 @@ func get_unit_at_world(world_pos: Vector2, radius: float = 20.0) -> CombatUnit:
 	if best != null:
 		return best
 
-	for e: CombatUnit in enemies:
-		if not is_instance_valid(e) or e.state == CombatUnit.UnitState.DEAD:
+	for e: Object in enemies:
+		if not is_instance_valid(e) or e.state == 3:
 			continue
 		var d: float = e.position.distance_to(world_pos)
 		if d <= best_dist:
@@ -307,7 +316,7 @@ func get_unit_at_world(world_pos: Vector2, radius: float = 20.0) -> CombatUnit:
 
 func get_in_transit_count() -> int:
 	var total: int = 0
-	for c: Carrier in carriers:
+	for c: Object in carriers:
 		if is_instance_valid(c) and not c.is_queued_for_deletion():
 			total += c.carrying_amount
 	return total
@@ -315,16 +324,16 @@ func get_in_transit_count() -> int:
 
 func get_total_local_goods() -> int:
 	var total: int = 0
-	for b: Building in buildings:
+	for b: Object in buildings:
 		if is_instance_valid(b) and not b.is_queued_for_deletion():
 			total += b.get_total_input() + b.get_total_output()
 	return total
 
 
-func on_unit_died(unit: CombatUnit) -> void:
+func on_unit_died(unit: Object) -> void:
 	if unit == null or not is_instance_valid(unit):
 		return
-	if unit.team == CombatUnit.Team.ENEMY:
+	if unit.team == 1:
 		enemies_defeated += 1
 		enemies.erase(unit)
 	else:
@@ -335,9 +344,9 @@ func on_unit_died(unit: CombatUnit) -> void:
 	economy_changed.emit()
 
 
-func _spawn_carrier_for(b: Building) -> Carrier:
+func _spawn_carrier_for(b: Object) -> Object:
 	_ensure_entities_layer()
-	var c := Carrier.new()
+	var c: Object = _Carrier.new()
 	c.init_carrier(_next_carrier_id, b, self)
 	_next_carrier_id += 1
 	entities_layer.add_child(c)
@@ -346,10 +355,10 @@ func _spawn_carrier_for(b: Building) -> Carrier:
 	return c
 
 
-func _spawn_soldier_for(barracks: Building, tile: Vector2i) -> CombatUnit:
+func _spawn_soldier_for(barracks: Object, tile: Vector2i) -> Object:
 	_ensure_entities_layer()
-	var s := CombatUnit.new()
-	s.init_unit(_next_unit_id, CombatUnit.Team.PLAYER, tile, self, barracks)
+	var s: Object = _CombatUnit.new()
+	s.init_unit(_next_unit_id, 0, tile, self, barracks)
 	_next_unit_id += 1
 	entities_layer.add_child(s)
 	soldiers.append(s)
@@ -364,7 +373,7 @@ func _on_bread_sold(amount: int, gold_earned: int) -> void:
 	economy_changed.emit()
 
 
-func _on_soldier_trained(barracks: Building) -> void:
+func _on_soldier_trained(barracks: Object) -> void:
 	if not is_instance_valid(barracks):
 		return
 	var spawn_tile: Vector2i = pathfinder.find_nearest_walkable(barracks.grid_pos, 3)
@@ -375,7 +384,7 @@ func _on_soldier_trained(barracks: Building) -> void:
 	economy_changed.emit()
 
 
-func _on_building_destroyed(b: Building) -> void:
+func _on_building_destroyed(b: Object) -> void:
 	if b == null or not is_instance_valid(b):
 		return
 	var b_name: String = String(b.def.get("name", "Edifício"))
@@ -386,16 +395,16 @@ func _on_building_destroyed(b: Building) -> void:
 	queue_redraw()
 
 
-func _remove_building_internal(b: Building) -> void:
+func _remove_building_internal(b: Object) -> void:
 	building_grid.erase(b.grid_pos)
 	buildings.erase(b)
 
-	for other: Building in buildings:
+	for other: Object in buildings:
 		if is_instance_valid(other):
 			other.remove_supply_target(b)
 
 	for c_var: Variant in b.carriers.duplicate():
-		var c: Carrier = c_var as Carrier
+		var c: Object = c_var as Object
 		if is_instance_valid(c):
 			c.cancel_reservations()
 			carriers.erase(c)
@@ -403,7 +412,7 @@ func _remove_building_internal(b: Building) -> void:
 	b.carriers.clear()
 
 	for s_var: Variant in b.soldiers.duplicate():
-		var s: CombatUnit = s_var as CombatUnit
+		var s: Object = s_var as Object
 		if is_instance_valid(s):
 			s.home_barracks = null
 	b.soldiers.clear()
@@ -417,20 +426,20 @@ func _generate_terrain() -> void:
 	for y: int in range(GRID_H):
 		var row: Array = []
 		for x: int in range(GRID_W):
-			var t: int = EconomyData.TerrainType.GRASS
+			var t: int = _EconomyData.TerrainType.GRASS
 			# River/pond on upper-left & bottom-right corners
 			if (x <= 1 and y >= 4 and y <= 14) or (x >= 21 and y >= 18):
-				t = EconomyData.TerrainType.WATER
+				t = _EconomyData.TerrainType.WATER
 			# Fertile river valley around starter farm (10, 10)
 			elif x >= 8 and x <= 11 and y >= 8 and y <= 12:
-				t = EconomyData.TerrainType.FERTILE
+				t = _EconomyData.TerrainType.FERTILE
 			elif x >= 4 and x <= 7 and y >= 16 and y <= 19:
-				t = EconomyData.TerrainType.FERTILE
+				t = _EconomyData.TerrainType.FERTILE
 			# Forest groves around starter woodcutter (14, 11) and south-east
 			elif x >= 14 and x <= 18 and y >= 7 and y <= 12:
-				t = EconomyData.TerrainType.FOREST
+				t = _EconomyData.TerrainType.FOREST
 			elif x >= 5 and x <= 8 and y >= 4 and y <= 7:
-				t = EconomyData.TerrainType.FOREST
+				t = _EconomyData.TerrainType.FOREST
 			row.append(t)
 		terrain.append(row)
 
@@ -443,28 +452,28 @@ func _generate_terrain() -> void:
 		Vector2i(14, 13),
 	]
 	for spot: Vector2i in grass_spots:
-		terrain[spot.y][spot.x] = EconomyData.TerrainType.GRASS
-	terrain[10][10] = EconomyData.TerrainType.FERTILE
-	terrain[11][14] = EconomyData.TerrainType.FOREST
+		terrain[spot.y][spot.x] = _EconomyData.TerrainType.GRASS
+	terrain[10][10] = _EconomyData.TerrainType.FERTILE
+	terrain[11][14] = _EconomyData.TerrainType.FOREST
 
 
 func _sync_all_pathfinder_tiles() -> void:
 	for y: int in range(GRID_H):
 		for x: int in range(GRID_W):
 			var tile := Vector2i(x, y)
-			var is_water: bool = (int(terrain[y][x]) == EconomyData.TerrainType.WATER)
+			var is_water: bool = (int(terrain[y][x]) == _EconomyData.TerrainType.WATER)
 			var has_bldg: bool = building_grid.has(tile)
 			pathfinder.set_tile_state(tile, (not is_water) and (not has_bldg), has_road(tile))
 
 
 func _setup_starter_settlement() -> void:
-	var well: Building = place_building("well", Vector2i(9, 10), true)
-	var farm: Building = place_building("farm", Vector2i(10, 10), true)
-	var windmill: Building = place_building("windmill", Vector2i(12, 10), true)
-	var bakery: Building = place_building("bakery", Vector2i(12, 12), true)
-	var woodcutter: Building = place_building("woodcutter", Vector2i(14, 11), true)
-	var market: Building = place_building("market", Vector2i(11, 13), true)
-	var barracks: Building = place_building("barracks", Vector2i(14, 13), true)
+	var well: Object = place_building("well", Vector2i(9, 10), true)
+	var farm: Object = place_building("farm", Vector2i(10, 10), true)
+	var windmill: Object = place_building("windmill", Vector2i(12, 10), true)
+	var bakery: Object = place_building("bakery", Vector2i(12, 12), true)
+	var woodcutter: Object = place_building("woodcutter", Vector2i(14, 11), true)
+	var market: Object = place_building("market", Vector2i(11, 13), true)
+	var barracks: Object = place_building("barracks", Vector2i(14, 13), true)
 
 	link_buildings(well, farm)
 	link_buildings(farm, windmill)
@@ -513,17 +522,17 @@ func _collect_border_walkable_tiles() -> Array[Vector2i]:
 func _prepare_tile_cache() -> void:
 	# Pre-resolve texturas por tipo de terreno (elimina lookup por string por tile).
 	_terrain_textures.clear()
-	_terrain_textures[EconomyData.TerrainType.GRASS] = get_cached_texture("tile_grass")
-	_terrain_textures[EconomyData.TerrainType.FERTILE] = get_cached_texture("tile_fertile")
-	_terrain_textures[EconomyData.TerrainType.FOREST] = get_cached_texture("tile_forest")
-	_terrain_textures[EconomyData.TerrainType.WATER] = get_cached_texture("tile_water")
+	_terrain_textures[_EconomyData.TerrainType.GRASS] = get_cached_texture("tile_grass")
+	_terrain_textures[_EconomyData.TerrainType.FERTILE] = get_cached_texture("tile_fertile")
+	_terrain_textures[_EconomyData.TerrainType.FOREST] = get_cached_texture("tile_forest")
+	_terrain_textures[_EconomyData.TerrainType.WATER] = get_cached_texture("tile_water")
 	_road_texture = get_cached_texture("tile_road")
 
-	# Pre-calcula centros de todos os tiles (elimina IsoMath.tile_center_world por tile).
+	# Pre-calcula centros de todos os tiles (elimina _IsoMath.tile_center_world por tile).
 	_tile_centers.clear()
 	for y: int in range(GRID_H):
 		for x: int in range(GRID_W):
-			_tile_centers.append(IsoMath.tile_center_world(Vector2i(x, y)))
+			_tile_centers.append(_IsoMath.tile_center_world(Vector2i(x, y)))
 
 
 func _draw() -> void:
@@ -538,11 +547,11 @@ func _draw() -> void:
 
 			var fallback_col: Color = Color("3f7d3a")
 			match t_type:
-				EconomyData.TerrainType.FERTILE:
+				_EconomyData.TerrainType.FERTILE:
 					fallback_col = Color("527932")
-				EconomyData.TerrainType.FOREST:
+				_EconomyData.TerrainType.FOREST:
 					fallback_col = Color("285936")
-				EconomyData.TerrainType.WATER:
+				_EconomyData.TerrainType.WATER:
 					fallback_col = Color("1d6fa5")
 
 			var tile_tex: Texture2D = _terrain_textures.get(t_type, null)
@@ -550,15 +559,15 @@ func _draw() -> void:
 				var sz: Vector2 = tile_tex.get_size()
 				draw_texture_rect(tile_tex, Rect2(center - sz * 0.5, sz), false)
 			else:
-				var diamond: PackedVector2Array = IsoMath.tile_diamond(center)
+				var diamond: PackedVector2Array = _IsoMath.tile_diamond(center)
 				draw_colored_polygon(diamond, fallback_col)
 				var border: PackedVector2Array = diamond.duplicate()
 				border.append(diamond[0])
 				draw_polyline(border, fallback_col.darkened(0.22), 1.0)
-				if t_type == EconomyData.TerrainType.FOREST:
+				if t_type == _EconomyData.TerrainType.FOREST:
 					draw_circle(center + Vector2(-5.0, -3.0), 4.0, Color("14532d"))
 					draw_circle(center + Vector2(5.0, 1.0), 3.5, Color("166534"))
-				elif t_type == EconomyData.TerrainType.FERTILE:
+				elif t_type == _EconomyData.TerrainType.FERTILE:
 					draw_line(center + Vector2(-8.0, 0.0), center + Vector2(8.0, 0.0), Color("84cc16", 0.35), 1.5)
 
 			if has_road(Vector2i(x, y)):
@@ -566,7 +575,7 @@ func _draw() -> void:
 					var rsz: Vector2 = _road_texture.get_size()
 					draw_texture_rect(_road_texture, Rect2(center - rsz * 0.5, rsz), false)
 				else:
-					var road_diamond: PackedVector2Array = IsoMath.tile_diamond(center, 0.68)
+					var road_diamond: PackedVector2Array = _IsoMath.tile_diamond(center, 0.68)
 					draw_colored_polygon(road_diamond, Color("94a3b8"))
 					var r_border: PackedVector2Array = road_diamond.duplicate()
 					r_border.append(road_diamond[0])

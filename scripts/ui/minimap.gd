@@ -83,12 +83,12 @@ func _get_projection_params() -> Dictionary:
 
 
 func world_to_minimap(world_pos: Vector2) -> Vector2:
-	var p := _get_projection_params()
+	var p: Dictionary = _get_projection_params()
 	return (p["map_center"] as Vector2) + (world_pos - (p["world_center"] as Vector2)) * float(p["scale"])
 
 
 func minimap_to_world(mini_pos: Vector2) -> Vector2:
-	var p := _get_projection_params()
+	var p: Dictionary = _get_projection_params()
 	return (p["world_center"] as Vector2) + (mini_pos - (p["map_center"] as Vector2)) / float(p["scale"])
 
 
@@ -97,8 +97,8 @@ func _ensure_projection() -> void:
 		return
 	if _world == null:
 		return
-	var gw := _get_grid_w()
-	var gh := _get_grid_h()
+	var gw: int = _get_grid_w()
+	var gh: int = _get_grid_h()
 	if _cached_size != size or _cached_grid_w != gw or _cached_grid_h != gh:
 		_rebuild_terrain_cache()
 	_proj = _get_projection_params()
@@ -107,18 +107,18 @@ func _ensure_projection() -> void:
 func _rebuild_terrain_cache() -> void:
 	# Reconstrói o terreno estático como uma Image (fundo pré-renderizado).
 	# Só chama quando o mundo ou o tamanho mudam (não a cada frame).
-	var gw := _get_grid_w()
-	var gh := _get_grid_h()
+	var gw: int = _get_grid_w()
+	var gh: int = _get_grid_h()
 	if _world == null or not ("terrain" in _world):
 		return
 	var terrain: Array = _world.get("terrain")
 	if terrain.is_empty():
 		return
 
-	var proj := _get_projection_params()
-	var world_center := proj["world_center"] as Vector2
-	var map_center := proj["map_center"] as Vector2
-	var scale := float(proj["scale"])
+	var p: Dictionary = _get_projection_params()
+	var world_center: Vector2 = proj["world_center"] as Vector2
+	var map_center: Vector2 = proj["map_center"] as Vector2
+	var scale: float = float(proj["scale"])
 
 	var min_x := 1e9
 	var max_x := -1e9
@@ -162,8 +162,8 @@ func _rebuild_terrain_cache() -> void:
 		for xx in range(canvas_w):
 			img.set_pixel(xx, yy, bg)
 	for c in cells:
-		var pts := c["pts"]
-		var col := c["col"]
+		var pts: Array = c["pts"] as Array
+		var col: Color = c["col"] as Color
 		_fill_poly_img(img, pts, ox, oy, col)
 
 	_terrain_img = img
@@ -325,7 +325,7 @@ func _draw() -> void:
 		_draw_soldiers()
 		_draw_enemies()
 		if _camera != null:
-			var vp_size := get_viewport_rect().size
+			var vp_size: Vector2 = get_viewport().get_rect().size
 			if vp_size.x > 0.0 and vp_size.y > 0.0:
 				var half_view := vp_size * 0.5 / _camera.zoom
 				var cam_center := _camera.get_screen_center_position()
@@ -516,8 +516,8 @@ func _gui_input(event: InputEvent) -> void:
 
 func _emit_pan_for_point(mini_pos: Vector2) -> void:
 	var target_world := minimap_to_world(mini_pos)
-	var gw := _get_grid_w()
-	var gh := _get_grid_h()
+	var gw: int = _get_grid_w()
+	var gh: int = _get_grid_h()
 	var g := IsoMath.world_to_grid(target_world)
 	g.x = clampf(g.x, 0.5, float(gw) - 0.5)
 	g.y = clampf(g.y, 0.5, float(gh) - 0.5)

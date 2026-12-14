@@ -1,6 +1,10 @@
 class_name Building
 extends Node2D
 
+# Instâncias das classes de dados (preload para quebrar círculo vicioso).
+var _eco = preload("res://scripts/economy_data.gd").new()
+var _math = preload("res://scripts/iso_math.gd").new()
+
 signal produced(building: Building, item_id: String, amount: int)
 signal bread_sold(amount: int, gold_earned: int)
 signal soldier_trained(building: Building)
@@ -52,7 +56,7 @@ func init_building(id: int, type_id: String, tile: Vector2i, world: Node, fertil
 	world_ref = world
 	on_fertile = fertile
 
-	def = EconomyData.get_building_def(type_id)
+	def = _eco.get_building_def(type_id)
 	max_hp = float(def.get("max_hp", 100.0))
 	hp = max_hp
 	is_paused = false
@@ -67,14 +71,14 @@ func init_building(id: int, type_id: String, tile: Vector2i, world: Node, fertil
 	soldiers.clear()
 
 	farm_fields.clear()
-	farm_auto_replant = bool(EconomyData.CROPS.get("wheat", {}).get("auto_replant_default", true))
+	farm_auto_replant = bool(_eco.CROPS.get("wheat", {}).get("auto_replant_default", true))
 	production_queue.clear()
 	if building_type == "farm":
 		_init_farm_fields()
 
 	cycle_progress = 0.0
 	status_text = "Iniciando"
-	position = IsoMath.tile_center_world(tile)
+	position = _math.tile_center_world(tile)
 	queue_redraw()
 
 
@@ -141,7 +145,7 @@ func _step_barracks(dt: float, cycle_time: float) -> void:
 	var missing: String = _find_missing_input(required)
 	if missing != "":
 		cycle_progress = 0.0
-		status_text = "Falta %s" % EconomyData.get_item_name(missing)
+		status_text = "Falta %s" % _eco.get_item_name(missing)
 		queue_redraw()
 		return
 
@@ -196,7 +200,7 @@ func _step_standard_producer(dt: float, cycle_time: float) -> void:
 	var missing: String = _find_missing_input(required)
 	if missing != "":
 		cycle_progress = 0.0
-		status_text = "Falta %s" % EconomyData.get_item_name(missing)
+		status_text = "Falta %s" % _eco.get_item_name(missing)
 		queue_redraw()
 		return
 
@@ -232,7 +236,7 @@ func _step_standard_producer(dt: float, cycle_time: float) -> void:
 
 func _init_farm_fields() -> void:
 	farm_fields.clear()
-	var crop: Dictionary = EconomyData.CROPS.get("wheat", {})
+	var crop: Dictionary = _eco.CROPS.get("wheat", {})
 	var fields_per_farm: int = int(crop.get("fields_per_farm", 4))
 	for _i in range(fields_per_farm):
 		farm_fields.append({"stage": "empty", "timer": 0.0})
@@ -246,7 +250,7 @@ func _building_recipe_key() -> String:
 
 
 func _step_farm(dt: float, _cycle_time: float) -> void:
-	var crop: Dictionary = EconomyData.CROPS.get("wheat", {})
+	var crop: Dictionary = _eco.CROPS.get("wheat", {})
 	var fields_per_farm: int = int(crop.get("fields_per_farm", 4))
 	while farm_fields.size() < fields_per_farm:
 		farm_fields.append({"stage": "empty", "timer": 0.0})
@@ -337,7 +341,7 @@ func _step_farm(dt: float, _cycle_time: float) -> void:
 
 func _step_batch_producer(dt: float, _cycle_time: float) -> void:
 	var recipe_key: String = _building_recipe_key()
-	var recipe: Dictionary = EconomyData.RECIPES.get(recipe_key, {})
+	var recipe: Dictionary = _eco.RECIPES.get(recipe_key, {})
 	if recipe.is_empty():
 		_step_standard_producer(dt, _cycle_time)
 		return
@@ -351,7 +355,7 @@ func _step_batch_producer(dt: float, _cycle_time: float) -> void:
 		var missing: String = _find_missing_input(inputs)
 		if missing != "":
 			cycle_progress = 0.0
-			status_text = "Falta %s" % EconomyData.get_item_name(missing)
+			status_text = "Falta %s" % _eco.get_item_name(missing)
 			queue_redraw()
 			return
 		var batch_out: int = _sum_dict_ints(outputs)
@@ -372,7 +376,7 @@ func _step_batch_producer(dt: float, _cycle_time: float) -> void:
 		if missing != "":
 			production_queue.clear()
 			cycle_progress = 0.0
-			status_text = "Falta %s" % EconomyData.get_item_name(missing)
+			status_text = "Falta %s" % _eco.get_item_name(missing)
 			queue_redraw()
 			return
 		var batch_out: int = _sum_dict_ints(outputs)
@@ -448,7 +452,7 @@ func get_free_input_space(item_id: String) -> int:
 		return 0
 
 	if bool(def.get("is_warehouse", false)):
-		return total_free if EconomyData.ITEMS.has(item_id) else 0
+		return total_free if _eco.ITEMS.has(item_id) else 0
 
 	var inputs: Dictionary = def.get("inputs", {})
 	if not inputs.has(item_id):
@@ -579,7 +583,7 @@ func _sum_dict_ints(d: Dictionary) -> int:
 
 func _draw() -> void:
 	if is_selected:
-		var halo: PackedVector2Array = IsoMath.tile_diamond(Vector2.ZERO, 1.08)
+		var halo: PackedVector2Array = _math.tile_diamond(Vector2.ZERO, 1.08)
 		draw_colored_polygon(halo, Color(1.0, 0.92, 0.3, 0.24))
 		var halo_outline: PackedVector2Array = halo.duplicate()
 		halo_outline.append(halo[0])
@@ -614,11 +618,11 @@ func _draw() -> void:
 		if tex_size.x > 80.0:
 			scale_factor = 72.0 / tex_size.x
 		var draw_size: Vector2 = tex_size * scale_factor
-		var top_left := Vector2(-draw_size.x * 0.5, IsoMath.HALF_H - draw_size.y)
+		var top_left := Vector2(-draw_size.x * 0.5, _math.HALF_H - draw_size.y)
 		draw_texture_rect(tex, Rect2(top_left, draw_size), false)
 		height_px = maxf(height_px, draw_size.y * 0.65)
 	else:
-		var faces: Dictionary = IsoMath.iso_prism_faces(Vector2.ZERO, footprint, height_px)
+		var faces: Dictionary = _math.iso_prism_faces(Vector2.ZERO, footprint, height_px)
 		var top_face: PackedVector2Array = faces["top"]
 		var left_face: PackedVector2Array = faces["left"]
 		var right_face: PackedVector2Array = faces["right"]
@@ -660,7 +664,7 @@ func _draw_stock_pips() -> void:
 	for item_key: Variant in input_stock.keys():
 		var item_id: String = String(item_key)
 		var count: int = mini(int(input_stock[item_key]), 6)
-		var col: Color = EconomyData.get_item_color(item_id)
+		var col: Color = _eco.get_item_color(item_id)
 		for _i: int in range(count):
 			if in_idx >= 10:
 				break
@@ -674,7 +678,7 @@ func _draw_stock_pips() -> void:
 	for item_key: Variant in output_stock.keys():
 		var item_id: String = String(item_key)
 		var count: int = mini(int(output_stock[item_key]), 6)
-		var col: Color = EconomyData.get_item_color(item_id)
+		var col: Color = _eco.get_item_color(item_id)
 		for _i: int in range(count):
 			if out_idx >= 10:
 				break
