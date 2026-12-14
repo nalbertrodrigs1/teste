@@ -1,7 +1,7 @@
 # HANDOFF — interface
 
 **Função de longo prazo:** HUD, minimapa, input e feedback visual — com kit de assets do Forge2D, sem desenho procedural de crome.
-**Atualizado em:** 2026-12-13 · **Último commit:** 1efcf33 (barra superior madeira/pedra) · **Harness:** opencode
+**Atualizado em:** 2026-12-13 · **Último commit:** 4b1c4fc (população, tempo e velocidade na barra superior) · **Harness:** opencode
 **Branch:** `feat/plano-0009-ui-visual` (PLANO-0009 em andamento)
 
 ## Estado atual
@@ -11,8 +11,9 @@
   - Concluído no PLANO-0009:
     1. Paleta alterada: azul/ciano → tons quentes madeira/pedra (#4a2f1e, #5d4037, #d97706, #c0a040, #c62828).
     2. Funções `_make_wood_panel(w,h)` e `_make_stone_panel(w,h)` adicionadas a `scripts/ui/hud.gd`.
-    3. Barra superior agora tem fundo de madeira procedural (STRETCH_TILE) com rótulos em cores quentes.
-  - Em andamento: adicionar população, tempo (12:48) e botões velocidade 1x/2x/4x à barra superior.
+    3. Barra superior com fundo de madeira procedural (STRETCH_TILE).
+    4. Barra superior: rótulos ouro, onda, população ("78 / 100"), tempo MM:SS ("12:48"), botões velocidade 1x/2x/4x e pausa.
+  - Em andamento: aplicar estilo madeira/pedra ao dock, inspetor, minimapa e toast.
 - Teste de simulação: `test_simulation.gd` → `ALL_TESTS_PASSED` (após cada alteração).
 - `main.gd` **não alterado**; 13 sinais preservados.
 
@@ -24,9 +25,8 @@
 - 13 sinais intactos.
 
 ## Próximo passo (continue por aqui)
-- Continuar PLANO-0009: adicionar população, relógio e botões 1x/2x/4x à barra superior.
-- Depois: aplicar estilo madeira/pedra ao dock, inspetor, minimapa e toast.
-- Commit + push + merge na main ao concluir.
+- Continuar PLANO-0009: aplicar estilo madeira/pedra ao dock inferior, inspetor esquerdo, minimapa e toast.
+- Depois: commit + push + merge na main ao concluir.
 
 ## Bloqueios / dúvidas para o humano
 - Teste visual manual de 1280×720 e 1920×1080 não executado por limitação headless (validação automatizada passou).
