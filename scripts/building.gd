@@ -62,7 +62,7 @@ func init_building(id: int, type_id: String, tile: Vector2i, world: Node, fertil
 	def = _eco.get_building_def(type_id)
 	max_hp = float(def.get("max_hp", 100.0))
 	hp = max_hp
-	build_time = float(def.get("build_time", 6.0))
+	build_time = float(def.get("build_time", _eco.get_default_build_time()))
 	build_progress = 0.0
 	is_paused = false
 	is_selected = false
@@ -589,7 +589,7 @@ func hp_ratio() -> float:
 	return clampf(hp / maxf(max_hp, 1.0), 0.0, 1.0)
 
 func is_critically_damaged() -> bool:
-	return hp > 0.0 and hp_ratio() < 0.3
+	return hp > 0.0 and hp_ratio() < _eco.get_hp_damage_threshold()
 
 func can_produce() -> bool:
 	return is_constructed() and hp > 0.0 and not is_critically_damaged()

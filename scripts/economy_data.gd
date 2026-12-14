@@ -330,6 +330,20 @@ const ROAD_COST := 10
 const CARRIER_HIRE_COST := 45
 const CARRIER_CAPACITY := 2
 
+# Tempo padrao de construcao (s) e limiar de dano (fracao do max_hp) abaixo do
+# qual o edificio para de produzir e de receber entregas. Numeros de
+# balanceamento ficam aqui; building.gd le via metodos estaticos (const via
+# instancia nem sempre resolve em GDScript 4.8).
+const DEFAULT_BUILD_TIME := 6.0
+const HP_DAMAGE_THRESHOLD := 0.3
+
+static func get_default_build_time() -> float:
+	return DEFAULT_BUILD_TIME
+
+
+static func get_hp_damage_threshold() -> float:
+	return HP_DAMAGE_THRESHOLD
+
 
 static func get_item_name(item_id: String) -> String:
 	if ITEMS.has(item_id):
