@@ -42,6 +42,10 @@ var soldiers: Array = []
 var cycle_progress: float = 0.0
 var status_text: String = "Iniciando"
 
+# Construcao: edificio nasce inacabado e so produz/recebe entregas quando concluido
+var build_time: float = 6.0
+var build_progress: float = 0.0
+
 # Fazenda: campos com estagios independentes
 var farm_fields: Array = []
 var farm_auto_replant: bool = true
@@ -59,6 +63,8 @@ func init_building(id: int, type_id: String, tile: Vector2i, world: Node, fertil
 	def = _eco.get_building_def(type_id)
 	max_hp = float(def.get("max_hp", 100.0))
 	hp = max_hp
+	build_time = float(def.get("build_time", _eco.DEFAULT_BUILD_TIME))
+	build_progress = 0.0
 	is_paused = false
 	is_selected = false
 
@@ -88,6 +94,18 @@ func step_production(dt: float) -> void:
 
 	if is_paused:
 		status_text = "Pausado"
+		queue_redraw()
+		return
+
+	if not is_constructed():
+		build_progress = minf(build_progress + dt, build_time)
+		cycle_progress = clampf(build_progress / maxf(build_time, 0.1), 0.0, 1.0)
+		status_text = "Construindo (%d%%)" % int(clampf(build_progress / maxf(build_time, 0.1), 0.0, 1.0) * 100)
+		queue_redraw()
+		return
+
+	if not can_produce():
+		status_text = "Daniado - producao suspensa"
 		queue_redraw()
 		return
 
@@ -436,12 +454,16 @@ func _prune_dead_soldiers() -> void:
 
 
 func get_available_output(item_id: String) -> int:
+	if not can_produce():
+		return 0
 	var stock: int = int(output_stock.get(item_id, 0))
 	var res: int = int(reserved_out.get(item_id, 0))
 	return maxi(0, stock - res)
 
 
 func get_free_input_space(item_id: String) -> int:
+	if not can_accept_input():
+		return 0
 	var input_cap: int = int(def.get("input_cap", 0))
 	if input_cap <= 0:
 		return 0
@@ -564,6 +586,23 @@ func get_total_output() -> int:
 	return _sum_dict_ints(output_stock)
 
 
+func is_constructed() -> bool:
+	return build_progress >= build_time
+
+func hp_ratio() -> float:
+	return clampf(hp / maxf(max_hp, 1.0), 0.0, 1.0)
+
+func is_critically_damaged() -> bool:
+	return hp > 0.0 and hp_ratio() < _eco.HP_DAMAGE_THRESHOLD
+
+# Pode produzir: construido, vivo e nao criticamente danificado.
+func can_produce() -> bool:
+	return is_constructed() and hp > 0.0 and not is_critically_damaged()
+
+# Pode receber entregas de input: mesmo critério da produção.
+func can_accept_input() -> bool:
+	return can_produce()
+
 func take_damage(dmg: float) -> void:
 	if hp <= 0.0 or dmg <= 0.0:
 		return
@@ -597,7 +636,13 @@ func _draw() -> void:
 	var tex: Texture2D = null
 	if world_ref != null and world_ref.has_method("get_cached_texture"):
 		var tex_key: String = "bldg_" + building_type
-		if building_type == "farm":
+		if not is_constructed():
+			# Construcao: mostra metade inicial / final da construcao
+			tex_key = "bldg_construction_0" if build_progress < build_time * 0.5 else "bldg_construction_1"
+		elif hp > 0.0 and is_critically_damaged():
+			# Criticamente danificado: mostra dano leve / grave
+			tex_key = "bldg_damage_0" if hp_ratio() > 0.15 else "bldg_damage_1"
+		elif building_type == "farm":
 			# Ativo se houver campo plantado, crescendo ou maduro
 			var active: bool = false
 			for f in farm_fields:
