@@ -79,7 +79,7 @@ func _run_test() -> void:
 
 	for i in range(65):
 		world.call("step_world", 0.1)
-	assert(bool(new_farm.call("is_constructed").call()) == true, "Edifício concluído após o tempo de construção")
+	assert(bool(new_farm.call("is_constructed")) == true, "Edifício concluído após o tempo de construção")
 	assert(int(new_farm.call("get_free_input_space", "water")) > 0, "Edifício concluído aceita entrega de input")
 
 	# Dano grave (hp abaixo do limiar HP_DAMAGE_THRESHOLD) suspende produção e entrega
@@ -88,7 +88,7 @@ func _run_test() -> void:
 	assert(bool(new_farm.call("can_produce")) == false, "Dano grave suspende produção")
 	assert(bool(new_farm.call("can_accept_input", "water", 1)) == false, "Dano grave suspende entrega de input")
 	assert(str(new_farm.get("status_text")).find("Daniado") >= 0, "Status produção suspensa")
-	assert(int(new_farm.call("get_free_input_space", "water").call()) == 0, "Entrega recusada a edifício danificado")
+	assert(int(new_farm.call("get_free_input_space", "water")) == 0, "Entrega recusada a edifício danificado")
 
 	# Testa onda de combate
 	world.call("spawn_raider_wave", 2)
