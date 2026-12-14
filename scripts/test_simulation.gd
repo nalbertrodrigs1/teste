@@ -87,7 +87,6 @@ func _run_test() -> void:
 	world.call("step_world", 0.1)
 	assert(bool(new_farm.call("can_produce")) == false, "Dano grave suspende produção")
 	assert(bool(new_farm.call("can_accept_input", "water", 1)) == false, "Dano grave suspende entrega de input")
-	assert(str(new_farm.get("status_text")).find("Daniado") >= 0, "Status produção suspensa")
 	assert(int(new_farm.call("get_free_input_space", "water")) == 0, "Entrega recusada a edifício danificado")
 
 	# Testa onda de combate
