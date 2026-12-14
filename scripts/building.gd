@@ -96,6 +96,13 @@ func step_production(dt: float) -> void:
 		queue_redraw()
 		return
 
+	if build_progress < build_time:
+		build_progress = minf(build_progress + dt, build_time)
+		cycle_progress = clampf(build_progress / maxf(build_time, 0.1), 0.0, 1.0)
+		status_text = "Construindo (%d%%)" % int(clampf(build_progress / maxf(build_time, 0.1), 0.0, 1.0) * 100)
+		queue_redraw()
+		return
+
 	var cycle_time: float = maxf(0.1, float(def.get("cycle_time", 1.0)))
 
 	if bool(def.get("is_market", false)):
