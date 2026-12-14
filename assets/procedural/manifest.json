@@ -1,8 +1,8 @@
 {
 	"schema": 1,
 	"generator": "forge_2d.gd",
-	"generator_version": 3,
-	"count": 35,
+	"generator_version": 4,
+	"count": 38,
 	"assets": [
 		{
 			"file": "bldg_bakery.png",
@@ -159,6 +159,24 @@
 			},
 			"usage": "Moinho ativo (janelas acesas e sacos de farinha)",
 			"sha256": "4cef683074d83601c7073cf0405a3f539bb989e25df1bebf91ca1d2f8191343c"
+		},
+		{
+			"file": "bldg_windmill_spin.png",
+			"category": "building",
+			"width": 512,
+			"height": 64,
+			"anchor": {
+				"x": 32.0,
+				"y": 48.0
+			},
+			"usage": "Moinho girando (spritesheet 8 frames)",
+			"sha256": "a953e29cbb82c523b5eff37851c8f6c9dc340b491acfcd39537c9f73c0deb0b2",
+			"animation": {
+				"frames": 8,
+				"frame_width": 64,
+				"frame_height": 64,
+				"fps": 10
+			}
 		},
 		{
 			"file": "bldg_woodcutter.png",
@@ -329,6 +347,24 @@
 			"sha256": "af4601d92e49ae1e5645052597d24e18a5c69d495b3e8629f5dfc8c565b54638"
 		},
 		{
+			"file": "tile_water_flow.png",
+			"category": "tile",
+			"width": 256,
+			"height": 32,
+			"anchor": {
+				"x": 32.0,
+				"y": 16.0
+			},
+			"usage": "Água fluindo (spritesheet 4 frames)",
+			"sha256": "e35d78aa9a2cbfcb91be670481b08826b8c4548326f655c330d5da16fe34f40c",
+			"animation": {
+				"frames": 4,
+				"frame_width": 64,
+				"frame_height": 32,
+				"fps": 8
+			}
+		},
+		{
 			"file": "tile_wheat_0.png",
 			"category": "tile",
 			"width": 64,
@@ -399,6 +435,24 @@
 			},
 			"usage": "Carregador com carga nas costas",
 			"sha256": "deba2db6888bcf7c8c12c065d94ef2106f4f367b1ce547a090249e1c0224ad8f"
+		},
+		{
+			"file": "unit_carrier_walk.png",
+			"category": "unit",
+			"width": 128,
+			"height": 32,
+			"anchor": {
+				"x": 16.0,
+				"y": 26.5
+			},
+			"usage": "Carregador andando (spritesheet 4 frames)",
+			"sha256": "216c2bf1de766db4d5d5022d772d1d5037cb75eaf896fa540e1409f48ae07583",
+			"animation": {
+				"frames": 4,
+				"frame_width": 32,
+				"frame_height": 32,
+				"fps": 10
+			}
 		},
 		{
 			"file": "unit_raider.png",

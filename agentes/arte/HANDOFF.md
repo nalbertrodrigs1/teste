@@ -12,6 +12,16 @@
 - **Observação:** o HEAD do jogo avançou para `bd92a06` e o Forge2D para `2b90560` — outra sessão concluiu e mergeou PLANO-0004 (kit de UI) e PLANO-0009 (revisão visual UI) na `main`. O HANDOFF estava defasado; este registro reflete o estado observado em `git status`/`git log`.
 - Novos estados (trigo 0–3, estradas 1–3, construção 0/1, dano 0/1, fazenda/moinho ativos, carregador carregado) estão em `ASSET_PATHS`, mas **o gameplay ainda não os usa** — ficam para o PLANO-0005.
 
+## PLANO-0010 em andamento (melhoria de assets)
+- **Branch:** `feat/plano-0010-melhoria-assets` (criada, no jogo e no Forge2D).
+- `forge_2d.gd` modificado: `GENERATOR_VERSION` 3→4, adicionados `_make_spritesheet()`, 3 spritesheets (carrier_walk 4 frames, windmill_spin 8 frames, water_flow 4 frames), metadados `animation` no manifesto.
+- `economy_data.gd` modificado: adicionadas chaves `tile_water_flow`, `bldg_windmill_spin`, `unit_carrier_walk` em `ASSET_PATHS`.
+- Forge2D gerado com 38 assets (35 originais + 3 novos). Determinismo OK: hashes dos 35 originais idênticos entre runs.
+- `sync_assets.ps1` rodado: SYNC_OK com 38 assets.
+- **.import files criados manualmente** para os 3 novos spritesheets (Godot headless não auto-importa PNGs novos).
+- `tools/import_new_assets.gd` criado para forçar import via `ResourceImporterTexture` — aguardando execução.
+- Pendente: `validate_assets.gd` → `ALL_ASSETS_OK`, `test_simulation.gd` → `ALL_TESTS_PASSED`, commit e push.
+
 ## Funcionando
 - Gerar assets headless: `forge_2d.gd`.
 - Sincronizar com hash: `tools/sync_assets.ps1`.
@@ -19,16 +29,20 @@
 - Suíte de simulação sem regressão.
 
 ## Próximo passo (comece por aqui)
-1. **PLANO-0005:** ligar estágios de trigo, construção/dano e carga do carregador nas regras de gameplay. (PLANO-0004 já foi concluído e mergeado.)
-2. Manter `forge_2d.gd` como fonte oficial dos assets; não editar PNG à mão.
+1. Aguardar/conferir `tools/import_new_assets.gd` (import dos 3 spritesheets via ResourceImporterTexture).
+2. Rodar `validate_assets.gd` → `ALL_ASSETS_OK (38)`.
+3. Rodar `test_simulation.gd` → `ALL_TESTS_PASSED`.
+4. Rodar `sync_assets.ps1 -CheckOnly` → `CHECK_OK`.
+5. Commit e push na branch `feat/plano-0010-melhoria-assets`, depois merge na `main`.
+6. Atualizar HANDOFF/HISTORICO e MEMORIA (se houver decisão durável).
 
 ## Bloqueios / dúvidas para o humano
 - Sem bloqueios. Forge2D já tem remoto e está publicado.
 
 ## Arquivos quentes
 - `NoctAssetsForge2D/forge_2d.gd`, `exports/`, `CONTRATO.md`
-- `assets/procedural/`, `tools/sync_assets.ps1`, `tools/validate_assets.gd`
+- `assets/procedural/`, `tools/sync_assets.ps1`, `tools/validate_assets.gd`, `tools/import_new_assets.gd`
 - `scripts/economy_data.gd` (somente `ASSET_PATHS`)
 
 ## Leitura obrigatória
-- `AGENTS.md` · `agentes/README.md` · `MEMORIA.md` deste agente · `planos/concluidos/PLANO-0003-assets-forge.md` · `planos/concluidos/PLANO-0007-detalhamento-assets.md`
+- `AGENTS.md` · `agentes/README.md` · `MEMORIA.md` deste agente · `planos/concluidos/PLANO-0003-assets-forge.md` · `planos/concluidos/PLANO-0007-detalhamento-assets.md` · `planos/em-desenvolvimento/PLANO-0010-melhoria-assets.md`
