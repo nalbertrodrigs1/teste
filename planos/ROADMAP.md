@@ -10,8 +10,8 @@
 |---|---|---|---|---|---|
 | PLANO-0002 | Console limpo + render leve | gameplay | protótipo/Godot | `fix/plano-0002-estabilidade` | concluído: console limpo, render otimizado, FPS ~111, teste 20/20 |
 | PLANO-0003 | Assets Forge2D → Godot | arte | importar assets | `feat/plano-0003-assets` | concluído: 35 assets + sync com hash |
-| PLANO-0004 | UI minimalista (Forge2D) | interface | finalizar UI | `feat/plano-0004-ui` | concluído mas com **regressão**: `main.tscn` não carrega; corrigir no PLANO-0008 |
-| PLANO-0008 | Correção da integração do HUD | interface | protótipo/Godot | `fix/plano-0008-correcao-ui` | em desenvolvimento |
+| PLANO-0004 | UI minimalista (Forge2D) | interface | finalizar UI | `feat/plano-0004-ui` | concluído: HUD kit Forge2D, sem desenho procedural, mergeado na main |
+| PLANO-0008 | Correção da integração do HUD | interface | protótipo/Godot | `fix/plano-0008-correcao-ui` | concluído: main.tscn carrega sem erros de console |
 | PLANO-0005 | Cadeias detalhadas | economia | protótipo (2ª rodada) | `feat/plano-0005-cadeias` | concluído: cadeia trigo→farinha→pão com estados visíveis, transporte físico e teste 120s ALL_TESTS_PASSED |
 | PLANO-0006 | Papel do Forge3D/BB | orquestrador | — | — | concluído: só referência |
 | PLANO-0007 | Detalhamento dos assets | arte | detalhamento | `feat/plano-0007-detalhamento` | concluído: 35 assets detalhados, generator_version 3 |
