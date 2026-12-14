@@ -55,6 +55,7 @@
 
 - 2026-12-13 · plano criado; modelo inicial proposto, aguardando validação.
 - 2026-12-13 · concluído: CROPS/RECIPES, fazenda com 4 campos e estágios, moinho/padaria com filas de lotes, visual ativo, teste 120s ALL_TESTS_PASSED. Branch feat/plano-0005-cadeias.
+- 2026-12-13 · **Modelo validado pelo humano:** auto-replantio ligado por padrão, 4 campos por fazenda, tempos 3s (plantado→crescendo) / 6s (crescendo→maduro), consumo de 1 água por plantio. Pronto para codar.
 
 ## Prompt de abertura (colar no chat de gameplay/economia)
 
