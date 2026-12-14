@@ -1,25 +1,36 @@
 extends SceneTree
 
+# Preload das classes de dados para garantir que as class_name estejam
+# registradas antes da compilação deste script (evita o círculo vicioso
+# onde test_simulation.gd falha porque IsoWorld/Building não estão
+# declarados ainda).
+const _IsoWorld: Script = preload("res://scripts/iso_world.gd")
+
 func _init() -> void:
 	call_deferred("_run_test")
 
 func _run_test() -> void:
-	var world := IsoWorld.new()
+	var world: Object = _IsoWorld.new()
 	root.add_child(world)
 	await process_frame
-	world.auto_wave_enabled = false
+	world.set("auto_wave_enabled", false)
 
-	var initial_gold := world.gold
-	assert(world.buildings.size() >= 7, "Expected starter buildings")
-	assert(world.carriers.size() >= 5, "Expected starter carriers")
-	assert(world.soldiers.size() >= 2, "Expected starter soldiers")
+	var initial_gold := 0
+	initial_gold = world.get("gold")
+
+	var buildings_count: int = world.get("buildings").size()
+	assert(buildings_count >= 7, "Expected starter buildings")
+	var carriers_count: int = world.get("carriers").size()
+	assert(carriers_count >= 5, "Expected starter carriers")
+	var soldiers_count: int = world.get("soldiers").size()
+	assert(soldiers_count >= 2, "Expected starter soldiers")
 
 	# Referencias aos edifícios da cadeia (tiles de _setup_starter_settlement)
-	var well: Building = world.get_building_at_tile(Vector2i(9, 10)) as Building
-	var farm: Building = world.get_building_at_tile(Vector2i(10, 10)) as Building
-	var windmill: Building = world.get_building_at_tile(Vector2i(12, 10)) as Building
-	var bakery: Building = world.get_building_at_tile(Vector2i(12, 12)) as Building
-	var market: Building = world.get_building_at_tile(Vector2i(11, 13)) as Building
+	var well: Object = world.get("get_building_at_tile").call(Vector2i(9, 10))
+	var farm: Object = world.get("get_building_at_tile").call(Vector2i(10, 10))
+	var windmill: Object = world.get("get_building_at_tile").call(Vector2i(12, 10))
+	var bakery: Object = world.get("get_building_at_tile").call(Vector2i(12, 12))
+	var market: Object = world.get("get_building_at_tile").call(Vector2i(11, 13))
 	assert(well != null, "Well at (9,10)")
 	assert(farm != null, "Farm at (10,10)")
 	assert(windmill != null, "Windmill at (12,10)")
@@ -28,41 +39,46 @@ func _run_test() -> void:
 
 	# Simula 120 segundos de cadeia completa e transporte fisico
 	# (1200 passos de 0.1s): agua -> trigo -> farinha -> pao -> ouro
-	var saw_in_transit := false
+	var saw_in_transit: bool = false
 	for i in range(1200):
-		world.step_world(0.1)
-		if world.get_in_transit_count() > 0:
+		world.call("step_world", 0.1)
+		if world.get("get_in_transit_count").call() > 0:
 			saw_in_transit = true
 
-	print("Sim 120s -> bread_sold_total=", world.bread_sold_total, " gold=", world.gold, " (initial=", initial_gold, ") saw_in_transit=", saw_in_transit)
+	var bread_total: int = world.get("bread_sold_total")
+	var gold_final: int = world.get("gold")
+	print("Sim 120s -> bread_sold_total=", bread_total, " gold=", gold_final, " (initial=", initial_gold, ") saw_in_transit=", saw_in_transit)
 	assert(saw_in_transit, "Expected carriers to physically transport goods in transit")
-	assert(world.bread_sold_total > 0, "Expected bread to be physically produced, transported, and sold at Market")
-	assert(world.gold > initial_gold, "Expected gold to increase from Market bread sales")
+	assert(bread_total > 0, "Expected bread to be physically produced, transported, and sold at Market")
+	assert(gold_final > initial_gold, "Expected gold to increase from Market bread sales")
 
 	# --- Asserts de cada etapa da cadeia (PLANO-0005) ---
 
 	# Etapa 1: poço -> fazenda (agua chegou e trigo foi produzido)
-	var wheat_in_chain := int(farm.output_stock.get("wheat", 0)) + int(windmill.input_stock.get("wheat", 0)) + int(windmill.output_stock.get("flour", 0))
-	assert(wheat_in_chain > 0 or world.bread_sold_total > 0, "Stage 1: expected wheat to be produced and enter the chain")
+	var wheat_in_chain: float = farm.get("output_stock").get("wheat", 0) + windmill.get("input_stock").get("wheat", 0) + windmill.get("output_stock").get("flour", 0)
+	assert(wheat_in_chain > 0 or bread_total > 0, "Stage 1: expected wheat to be produced and enter the chain")
 
 	# Etapa 2: moinho (trigo -> farinha)
-	var flour_in_chain := int(windmill.output_stock.get("flour", 0)) + int(bakery.input_stock.get("flour", 0)) + int(bakery.output_stock.get("bread", 0))
-	assert(flour_in_chain > 0 or world.bread_sold_total > 0, "Stage 2: expected flour to be produced by the mill")
+	var flour_in_chain: float = windmill.get("output_stock").get("flour", 0) + bakery.get("input_stock").get("flour", 0) + bakery.get("output_stock").get("bread", 0)
+	assert(flour_in_chain > 0 or bread_total > 0, "Stage 2: expected flour to be produced by the mill")
 
 	# Etapa 3: padaria (farinha + madeira -> pao)
-	var bread_in_chain := int(bakery.output_stock.get("bread", 0)) + int(market.input_stock.get("bread", 0))
-	assert(bread_in_chain > 0 or world.bread_sold_total > 0, "Stage 3: expected bread to be produced by the bakery")
+	var bread_in_chain: float = bakery.get("output_stock").get("bread", 0) + market.get("input_stock").get("bread", 0)
+	assert(bread_in_chain > 0 or bread_total > 0, "Stage 3: expected bread to be produced by the bakery")
 
 	# Etapa 4: mercado vende pao (pao -> ouro)
-	assert(world.bread_sold_total > 0, "Stage 4: expected bread to be sold at the Market")
-	assert(world.gold > initial_gold, "Stage 4: expected gold to increase from bread sales")
+	assert(bread_total > 0, "Stage 4: expected bread to be sold at the Market")
+	assert(gold_final > initial_gold, "Stage 4: expected gold to increase from bread sales")
 
 	# Testa onda de combate
-	world.spawn_raider_wave(2)
-	assert(world.enemies.size() == 2, "Expected 2 spawned raiders")
+	world.call("spawn_raider_wave", 2)
+	assert(world.get("enemies").size() == 2, "Expected 2 spawned raiders")
 	for i in range(100):
-		world.step_world(0.1)
+		world.call("step_world", 0.1)
 
-	print("Combat 10s -> soldiers=", world.soldiers.size(), " enemies=", world.enemies.size(), " defeated=", world.enemies_defeated)
+	var soldiers_final: int = world.get("soldiers").size()
+	var enemies_final: int = world.get("enemies").size()
+	var defeated: int = world.get("enemies_defeated")
+	print("Combat 10s -> soldiers=", soldiers_final, " enemies=", enemies_final, " defeated=", defeated)
 	print("ALL_TESTS_PASSED")
 	quit(0)
