@@ -1,4 +1,4 @@
-# ROADMAP — Fase 1 (concluída) e Fase 2 (em planejamento)
+# ROADMAP — Fase 1 (concluída)
 
 **Meta Fase 1:** sair do protótipo para um RTS apresentável e leve, com cadeias de produção detalhadas, assets finalizados no Forge2D e UI minimalista. **Concluída em 2026-12-14.**
 **Tema visual:** medieval genérico (definido em 2026-12-13).
@@ -18,12 +18,6 @@
 | PLANO-0009 | Revisão visual da UI | interface | finalizar UI | `feat/plano-0009-ui-visual` | concluído: cores e inspetor atualizados |
 | PLANO-0010 | Melhoria de assets | arte | — | `feat/plano-0010-melhoria-assets` | concluído: 3 spritesheets, generator_version 4 |
 | PLANO-0011 | Ligar estágios, construção/dano e carga | gameplay | protótipo/Godot | `feat/plano-0011-gameplay-regras` | concluído: mergeado na main |
-
-## Plano em desenvolvimento — Fase 2
-
-| Plano | Frente | Dono | Chat | Branch | Estado |
-|---|---|---|---|---|---|
-| PLANO-0012 | Modo Ação: menu, chefe, bosque/masmorra, rolagem, progressão | gameplay | — | `feat/plano-0012-modo-acao` | rascunho (não iniciado) |
 
 ## Dono de cada arquivo (evita conflito entre chats)
 
@@ -63,4 +57,4 @@
 
 ## Próximo passo sugerido
 
-A Fase 1 está completa. O **PLANO-0012** (Modo Ação) está como rascunho em `planos/em-desenvolvimento/`. Quando decidir iniciar a Fase 2, crie a branch `feat/plano-0012-modo-acao` a partir de `main` e comece pelos passos listados no plano.
+A Fase 1 está completa. Não há nenhum plano ativo em desenvolvimento. Quando decidir iniciar uma nova fase, crie um novo plano `PLANO-00XX` em `planos/em-desenvolvimento/` usando o `_MODELO.md` como base.
