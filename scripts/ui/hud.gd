@@ -36,6 +36,9 @@ var _inspector_panel: Control = null
 var _minimap: Node = null
 var _toast: Control = null
 var _top_bg: TextureRect = null
+var _dock_bg: TextureRect = null
+var _inspector_bg: TextureRect = null
+var _toast_bg: TextureRect = null
 
 # Topo: badges com rÃ³tulo de valor (ouro / onda / velocidade).
 var _badge_gold: TextureRect = null
@@ -253,6 +256,20 @@ func _build_ui() -> void:
 	_dock_panel = Control.new()
 	_dock_panel.name = "DockPanel"
 	add_child(_dock_panel)
+
+	# Fundo de madeira do dock.
+	var dock_tex := _make_wood_panel(int(w), 64)
+	_dock_bg = TextureRect.new()
+	_dock_bg.texture = dock_tex
+	_dock_bg.stretch_mode = TextureRect.STRETCH_TILE
+	_dock_bg.custom_minimum_size = Vector2(float(w), 64.0)
+	_dock_bg.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_dock_bg.offset_left = 0
+	_dock_bg.offset_top = 0
+	_dock_bg.offset_right = 0
+	_dock_bg.offset_bottom = 0
+	_dock_panel.add_child(_dock_bg)
+
 	var tools := [
 		{"id": "select", "label": "Selecionar"},
 		{"id": "build_well", "label": "PoÃ§o"},
@@ -278,6 +295,19 @@ func _build_ui() -> void:
 	_inspector_panel.name = "InspectorPanel"
 	_inspector_panel.visible = false
 	add_child(_inspector_panel)
+
+	# Fundo de pedra do inspetor.
+	var insp_tex := _make_stone_panel(240, h - 80 - 64)
+	_inspector_bg = TextureRect.new()
+	_inspector_bg.texture = insp_tex
+	_inspector_bg.stretch_mode = TextureRect.STRETCH_TILE
+	_inspector_bg.custom_minimum_size = Vector2(240.0, float(h - 80 - 64))
+	_inspector_bg.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_inspector_bg.offset_left = 0
+	_inspector_bg.offset_top = 0
+	_inspector_bg.offset_right = 0
+	_inspector_bg.offset_bottom = 0
+	_inspector_panel.add_child(_inspector_bg)
 
 	var ix := 8.0
 	var iy := 8.0
@@ -342,6 +372,19 @@ func _build_ui() -> void:
 	_toast.name = "Toast"
 	_toast.visible = false
 	add_child(_toast)
+
+	# Fundo de pedra do toast.
+	var toast_tex := _make_stone_panel(240, 32)
+	_toast_bg = TextureRect.new()
+	_toast_bg.texture = toast_tex
+	_toast_bg.stretch_mode = TextureRect.STRETCH_TILE
+	_toast_bg.custom_minimum_size = Vector2(240.0, 32.0)
+	_toast_bg.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_toast_bg.offset_left = 0
+	_toast_bg.offset_top = 0
+	_toast_bg.offset_right = 0
+	_toast_bg.offset_bottom = 0
+	_toast.add_child(_toast_bg)
 
 
 func _make_badge(texture_name: String, label: String) -> TextureRect:
@@ -499,14 +542,23 @@ func _layout_ui() -> void:
 	# Dock inferior.
 	_dock_panel.position = Vector2(0.0, h - 64.0)
 	_dock_panel.size = Vector2(w, 64.0)
+	if _dock_bg != null:
+		_dock_bg.position = Vector2(0.0, 0.0)
+		_dock_bg.size = Vector2(w, 64.0)
 
 	# Inspetor esquerdo.
 	_inspector_panel.position = Vector2(pad, 80.0)
 	_inspector_panel.size = Vector2(240.0, h - 80.0 - 64.0)
+	if _inspector_bg != null:
+		_inspector_bg.position = Vector2(0.0, 0.0)
+		_inspector_bg.size = Vector2(240.0, h - 80.0 - 64.0)
 
 	# Toast canto inferior direito.
 	_toast.position = Vector2(w - 240.0 - pad, h - 40.0 - pad)
 	_toast.size = Vector2(240.0, 32.0)
+	if _toast_bg != null:
+		_toast_bg.position = Vector2(0.0, 0.0)
+		_toast_bg.size = Vector2(240.0, 32.0)
 
 
 func refresh_all() -> void:
