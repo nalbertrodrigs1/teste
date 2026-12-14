@@ -35,10 +35,11 @@
 - 2026-12-13 · 21 assets no Forge2D: tiles 64×32, edifícios 64×64, unidades 32×32, ícones 24×24. Hash de `bldg_well.png` é igual nos dois lados.
 - 2026-12-13 · Gerador é um único `forge_2d.gd` de 988 linhas (`SceneTree`), roda headless e escreve em `exports/`.
 - 2026-12-13 · Detalhamento PLANO-0007 aplicado somente por código no `forge_2d.gd` (sem editar PNG à mão): telhados, paredes, janelas, props, unidades e ícones. Âncoras/dimensões intactas; `generator_version` = 3.
+- 2026-12-13 · Spritesheets são PNGs largos com frames lado a lado; metadados de animacao (`frames`, `frame_width`, `frame_height`, `fps`) ficam no campo `animation` do manifesto (schema 1, `generator_version` 4). O jogo consome apenas `ASSET_PATHS`; a animacao em si fica para o PLANO-0005/gameplay.
 
 ## Não repetir
 
-- (vazio)
+- 2026-12-13 · `ResourceImporterTexture` so pode ser instanciado no editor, nao headless. Para importar PNGs novos sem .import, usar Image.load + ImageTexture.create_from_image + ResourceSaver.save como .tres e reescrever o .import manualmente.
 
 ## Referências
 
