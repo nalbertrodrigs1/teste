@@ -627,7 +627,17 @@ func _draw() -> void:
 	var tex: Texture2D = null
 	if world_ref != null and world_ref.has_method("get_cached_texture"):
 		var tex_key: String = "bldg_" + building_type
-		if building_type == "farm":
+		if not is_constructed():
+			if build_progress < build_time * 0.5:
+				tex_key = "bldg_construction_0"
+			else:
+				tex_key = "bldg_construction_1"
+		elif hp > 0.0 and is_critically_damaged():
+			if hp_ratio() > 0.15:
+				tex_key = "bldg_damage_0"
+			else:
+				tex_key = "bldg_damage_1"
+		elif building_type == "farm":
 			# Ativo se houver campo plantado, crescendo ou maduro
 			var active: bool = false
 			for f in farm_fields:
