@@ -44,6 +44,14 @@ var _badge_army: TextureRect = null
 var _lbl_gold: Label = null
 var _lbl_wave: Label = null
 var _lbl_speed: Label = null
+var _lbl_population: Label = null
+var _lbl_time: Label = null
+
+# Botões de velocidade (1x / 2x / 4x / pausa).
+var _btn_speed_1x: Button = null
+var _btn_speed_2x: Button = null
+var _btn_speed_4x: Button = null
+var _btn_pause: Button = null
 
 # Dock inferior: slots de ferramenta (Ã­cones 24Ã—24).
 var _dock_slots: Array[TextureRect] = []
@@ -186,6 +194,35 @@ func _build_ui() -> void:
 	_lbl_speed = _make_label("1x", 11, Color("d97706"))
 	_lbl_speed.name = "LblSpeed"
 	_top_panel.add_child(_lbl_speed)
+
+	_lbl_population = _make_label("78 / 100", 11, Color("f8fafc"))
+	_lbl_population.name = "LblPopulation"
+	_top_panel.add_child(_lbl_population)
+
+	_lbl_time = _make_label("12:48", 11, Color("cbd5e1"))
+	_lbl_time.name = "LblTime"
+	_top_panel.add_child(_lbl_time)
+
+	# Botões de velocidade.
+	_btn_speed_1x = _make_button("1x", "speed_1x")
+	_btn_speed_1x.name = "BtnSpeed1x"
+	_btn_speed_1x.pressed.connect(func(): speed_requested.emit(1.0))
+	_top_panel.add_child(_btn_speed_1x)
+
+	_btn_speed_2x = _make_button("2x", "speed_2x")
+	_btn_speed_2x.name = "BtnSpeed2x"
+	_btn_speed_2x.pressed.connect(func(): speed_requested.emit(2.0))
+	_top_panel.add_child(_btn_speed_2x)
+
+	_btn_speed_4x = _make_button("4x", "speed_4x")
+	_btn_speed_4x.name = "BtnSpeed4x"
+	_btn_speed_4x.pressed.connect(func(): speed_requested.emit(4.0))
+	_top_panel.add_child(_btn_speed_4x)
+
+	_btn_pause = _make_button("||", "pause")
+	_btn_pause.name = "BtnPause"
+	_btn_pause.pressed.connect(func(): toggle_pause_requested.emit(null))
+	_top_panel.add_child(_btn_pause)
 
 	_lbl_gold = _make_label("0", 11, Color("f97316"))
 	_lbl_gold.name = "LblGold"
@@ -406,7 +443,7 @@ func _layout_ui() -> void:
 		_top_bg.position = Vector2(0.0, 0.0)
 		_top_bg.size = Vector2(w, 64.0)
 
-	# Topo-esquerda: badges ouro/onda com rÃ³tulo de valor.
+	# Topo-esquerda: badges ouro/onda com rótulo de valor.
 	var x := pad
 	var y := pad
 	_badge_gold.position = Vector2(x, y)
@@ -419,20 +456,29 @@ func _layout_ui() -> void:
 	if _lbl_wave != null:
 		_lbl_wave.position = Vector2(x, y + 2.0)
 		x += 26.0 + 12.0
-	# BotÃ£o onda fica depois da badge onda.
+
+	# População e tempo.
+	if _lbl_population != null:
+		_lbl_population.position = Vector2(x, y + 2.0)
+		x += 64.0 + 8.0
+	if _lbl_time != null:
+		_lbl_time.position = Vector2(x, y + 2.0)
+		x += 48.0 + 8.0
+
+	# Botões de velocidade (1x, 2x, 4x, pausa).
+	var speed_btns := [_btn_speed_1x, _btn_speed_2x, _btn_speed_4x, _btn_pause]
+	for btn in speed_btns:
+		if btn != null:
+			btn.position = Vector2(x, y + 4.0)
+			x += btn.custom_minimum_size.x + 6.0
+
+	# Botão onda fica depois dos botões de velocidade.
 	for child in _top_panel.get_children():
 		if child.name == "BtnWave":
 			child.position = Vector2(x, y + 4.0)
 			break
-	# RÃ³tulo de velocidade no final do topo-esquerda.
-	if _lbl_speed != null:
-		for child in _top_panel.get_children():
-			if child.name == "BtnWave":
-				x = child.position.x + 96.0 + 8.0
-				break
-		_lbl_speed.position = Vector2(x, y + 2.0)
 
-	# Topo-direita: minimapa + center cam + army badge (alinhado Ã  direita).
+	# Topo-direita: minimapa + center cam + army badge (alinhado à direita).
 	var mm_w := 160.0
 	var mm_h := 120.0
 	if _minimap != null:
@@ -481,6 +527,28 @@ func refresh_all() -> void:
 			speed = _world.get("time_scale")
 		if typeof(speed) == TYPE_FLOAT or typeof(speed) == TYPE_INT:
 			_lbl_speed.text = "%.1fx" % speed
+
+		# População.
+		var pop_current := 0
+		var pop_max := 0
+		if _world.get("population") != null:
+			pop_current = _world.get("population")
+		if _world.get("population_max") != null:
+			pop_max = _world.get("population_max")
+		if typeof(pop_current) == TYPE_INT or typeof(pop_current) == TYPE_FLOAT:
+			if typeof(pop_max) == TYPE_INT or typeof(pop_max) == TYPE_FLOAT:
+				_lbl_population.text = "%d / %d" % [int(pop_current), int(pop_max)]
+			else:
+				_lbl_population.text = "%d / --" % int(pop_current)
+
+		# Tempo de jogo (formato MM:SS).
+		var game_time := 0.0
+		if _world.get("time") != null:
+			game_time = _world.get("time")
+		if typeof(game_time) == TYPE_FLOAT or typeof(game_time) == TYPE_INT:
+			var minutes := int(game_time) / 60
+			var seconds := int(game_time) % 60
+			_lbl_time.text = "%02d:%02d" % [minutes, seconds]
 
 	# Atualiza inspetor se houver edifÃ­cio selecionado.
 	if _selected_building != null and _inspector_panel.visible:
