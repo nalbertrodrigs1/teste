@@ -312,12 +312,12 @@ func _build_ui() -> void:
 	var ix := 8.0
 	var iy := 8.0
 
-	_inspector_title = _make_label("EdifÃ­cio", 12, Color("f8fafc"))
+	_inspector_title = _make_label("EdifÃ­cio", 12, Color("f5e6d3"))
 	_inspector_title.position = Vector2(ix, iy)
 	_inspector_panel.add_child(_inspector_title)
 	iy += 18.0
 
-	_inspector_subtitle = _make_label("", 10, Color("94a3b8"))
+	_inspector_subtitle = _make_label("", 10, Color("d4c3b5"))
 	_inspector_subtitle.position = Vector2(ix, iy)
 	_inspector_panel.add_child(_inspector_subtitle)
 	iy += 16.0
@@ -643,7 +643,7 @@ func _refresh_inspector() -> void:
 	var stock: Dictionary = b.get("input_stock") if b.has("input_stock") else {}
 	if typeof(stock) == TYPE_DICTIONARY:
 		for key in stock.keys():
-			var lbl: Label = _make_label(String(key) + ": " + str(stock[key]), 9, Color("cbd5e1"))
+			var lbl: Label = _make_label(String(key) + ": " + str(stock[key]), 9, Color("e4dccf"))
 			lbl.position = Vector2(8.0, iy)
 			_inspector_panel.add_child(lbl)
 			iy += 14.0
