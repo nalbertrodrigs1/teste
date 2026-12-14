@@ -62,6 +62,8 @@ func init_building(id: int, type_id: String, tile: Vector2i, world: Node, fertil
 	def = _eco.get_building_def(type_id)
 	max_hp = float(def.get("max_hp", 100.0))
 	hp = max_hp
+	build_time = float(def.get("build_time", 6.0))
+	build_progress = 0.0
 	is_paused = false
 	is_selected = false
 
