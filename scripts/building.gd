@@ -576,6 +576,21 @@ func get_total_output() -> int:
 	return _sum_dict_ints(output_stock)
 
 
+func is_constructed() -> bool:
+	return build_progress >= build_time
+
+func hp_ratio() -> float:
+	return clampf(hp / maxf(max_hp, 1.0), 0.0, 1.0)
+
+func is_critically_damaged() -> bool:
+	return hp > 0.0 and hp_ratio() < 0.3
+
+func can_produce() -> bool:
+	return is_constructed() and hp > 0.0 and not is_critically_damaged()
+
+func can_accept_input() -> bool:
+	return can_produce()
+
 func take_damage(dmg: float) -> void:
 	if hp <= 0.0 or dmg <= 0.0:
 		return
