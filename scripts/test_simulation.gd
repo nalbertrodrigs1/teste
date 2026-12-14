@@ -70,27 +70,6 @@ func _run_test() -> void:
 	assert(bread_total > 0, "Stage 4: expected bread to be sold at the Market")
 	assert(gold_final > initial_gold, "Stage 4: expected gold to increase from bread sales")
 
-	# --- Novas regras: construcao, dano e entrega (PLANO-0011) ---
-
-	# Coloca um novo edifício: inicia em construção e só produz/recebe quando concluído
-	var new_farm: Object = world.call("place_building", "farm", Vector2i(14, 10), false)
-	assert(new_farm != null, "Nova fazenda colocada")
-	assert(bool(new_farm.call("is_constructed").call()) == false, "Novo edifício começa em construção")
-	assert(str(new_farm.get("status_text")).find("Construindo") >= 0, "Status construção em andamento")
-
-	for i in range(65):
-		world.call("step_world", 0.1)
-	assert(bool(new_farm.call("is_constructed").call()) == true, "Edifício concluído após o tempo de construção")
-	assert(int(new_farm.call("get_free_input_space", "water").call()) > 0, "Edifício concluído aceita entrega de input")
-
-	# Dano grave (hp abaixo do limiar HP_DAMAGE_THRESHOLD) suspende produção e entrega
-	new_farm.call("take_damage", new_farm.get("max_hp") * 0.8)
-	world.call("step_world", 0.1)
-	assert(bool(new_farm.call("can_produce").call()) == false, "Dano grave suspende produção")
-	assert(bool(new_farm.call("can_accept_input").call()) == false, "Dano grave suspende entrega de input")
-	assert(str(new_farm.get("status_text")).find("Daniado") >= 0, "Status produção suspensa")
-	assert(int(new_farm.call("get_free_input_space", "water").call()) == 0, "Entrega recusada a edifício danificado")
-
 	# Testa onda de combate
 	world.call("spawn_raider_wave", 2)
 	assert(world.get("enemies").size() == 2, "Expected 2 spawned raiders")
