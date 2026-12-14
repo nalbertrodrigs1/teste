@@ -1,8 +1,8 @@
 # PLANO-0011 — Ligar estágios de trigo, construção/dano e carga do carregador nas regras de gameplay
 
-**Status:** em execução
+**Status:** concluído em 2026-12-14
 **Criado em:** 2026-12-13 · **Agentes:** gameplay (dono), economia (apoio)
-**Branch:** feat/plano-0011-gameplay-regras
+**Branch:** feat/plano-0011-gameplay-regras (mergeado na main)
 **Objetivo:** Conectar sistemas já existentes (campos de trigo com estágios, dano/destruição de edifícios, carga do carregador) em regras de gameplay coesas: edifícios nascem em construção, dano afeta produção/entrega e carregadores não atendem edifícios inoperantes.
 
 ## Contexto
@@ -49,3 +49,4 @@ Porém, esses sistemas não estão "ligados" nas regras de gameplay:
 ## Registro
 
 - 2026-12-13 · plano criado (escopo derivado de PLANO-0005, mas como gameplay, número novo PLANO-0011).
+- 2026-12-14 · concluído: edifício inicia em construção, dano reduz produção/entrega, carregador não atende inoperante; ALL_TESTS_PASSED. Mergeado na main (8a4dbbf).

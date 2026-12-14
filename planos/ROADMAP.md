@@ -1,20 +1,29 @@
-# ROADMAP — Fase 1
+# ROADMAP — Fase 1 (concluída) e Fase 2 (em planejamento)
 
-**Meta:** sair do protótipo para um RTS apresentável e leve, com cadeias de produção detalhadas, assets finalizados no Forge2D e UI minimalista.
+**Meta Fase 1:** sair do protótipo para um RTS apresentável e leve, com cadeias de produção detalhadas, assets finalizados no Forge2D e UI minimalista. **Concluída em 2026-12-14.**
 **Tema visual:** medieval genérico (definido em 2026-12-13).
-**Atualizado em:** 2026-12-13
+**Atualizado em:** 2026-12-14
 
-## Frentes paralelas
+## Frases paralelas — Fase 1 (todas concluídas)
 
 | Plano | Frente | Dono | Chat | Branch | Estado |
 |---|---|---|---|---|---|
-| PLANO-0002 | Console limpo + render leve | gameplay | protótipo/Godot | `fix/plano-0002-estabilidade` | concluído: console limpo, render otimizado, FPS ~111, teste 20/20 |
+| PLANO-0002 | Console limpo + render leve | gameplay | protótipo/Godot | `fix/plano-0002-estabilidade` | concluído |
 | PLANO-0003 | Assets Forge2D → Godot | arte | importar assets | `feat/plano-0003-assets` | concluído: 35 assets + sync com hash |
-| PLANO-0004 | UI minimalista (Forge2D) | interface | finalizar UI | `feat/plano-0004-ui` | concluído: HUD kit Forge2D, sem desenho procedural, mergeado na main |
-| PLANO-0008 | Correção da integração do HUD | interface | protótipo/Godot | `fix/plano-0008-correcao-ui` | concluído: main.tscn carrega sem erros de console |
-| PLANO-0005 | Cadeias detalhadas | economia | protótipo (2ª rodada) | `feat/plano-0005-cadeias` | concluído: cadeia trigo→farinha→pão com estados visíveis, transporte físico e teste 120s ALL_TESTS_PASSED |
+| PLANO-0004 | UI minimalista (Forge2D) | interface | finalizar UI | `feat/plano-0004-ui` | concluído: HUD kit Forge2D, mergeado |
+| PLANO-0005 | Cadeias detalhadas | economia | protótipo | `feat/plano-0005-cadeias` | concluído: trigo→farinha→pão |
 | PLANO-0006 | Papel do Forge3D/BB | orquestrador | — | — | concluído: só referência |
-| PLANO-0007 | Detalhamento dos assets | arte | detalhamento | `feat/plano-0007-detalhamento` | concluído: 35 assets detalhados, generator_version 3 |
+| PLANO-0007 | Detalhamento dos assets | arte | detalhamento | `feat/plano-0007-detalhamento` | concluído: 35 assets, generator_version 3 |
+| PLANO-0008 | Correção da integração do HUD | interface | protótipo/Godot | `fix/plano-0008-correcao-ui` | concluído: main.tscn carrega sem erros |
+| PLANO-0009 | Revisão visual da UI | interface | finalizar UI | `feat/plano-0009-ui-visual` | concluído: cores e inspetor atualizados |
+| PLANO-0010 | Melhoria de assets | arte | — | `feat/plano-0010-melhoria-assets` | concluído: 3 spritesheets, generator_version 4 |
+| PLANO-0011 | Ligar estágios, construção/dano e carga | gameplay | protótipo/Godot | `feat/plano-0011-gameplay-regras` | concluído: mergeado na main |
+
+## Plano em desenvolvimento — Fase 2
+
+| Plano | Frente | Dono | Chat | Branch | Estado |
+|---|---|---|---|---|---|
+| PLANO-0012 | Modo Ação: menu, chefe, bosque/masmorra, rolagem, progressão | gameplay | — | `feat/plano-0012-modo-acao` | rascunho (não iniciado) |
 
 ## Dono de cada arquivo (evita conflito entre chats)
 
@@ -28,24 +37,30 @@
 | `NoctAssetsForge2D/forge_ui.gd` (novo) | 0004 | 0003 |
 
 > `economy_data.gd` tem dois donos em trechos diferentes: `ASSET_PATHS` (0003) e receitas/colheita (0005). Mudanças cirúrgicas, nunca reformatar o arquivo inteiro.
->
-> O PLANO-0005 só começa **depois** do merge do 0002; a partir daí ele pode mexer em `iso_world.gd`/`building.gd` sem conflito.
 
-## Ordem de integração na `main`
+## Ordem de integração na `main` (Fase 1 — completa)
 
-1. **0002** → base estável e medida. *(concluído, branch `fix/plano-0002-estabilidade`, pendente merge)*
-2. **0003** → assets reais no lugar dos placeholders. *(concluído)*
-3. **0007** → detalhamento dos 35 assets (fiadas, props, unidades, ícones). *(concluído, generator_version 3)*
-4. **0004** → UI consome o kit e elimina o desenho procedural. *(mergeado na main, mas `main.tscn` não carrega — ver 0008)*
-5. **0008** → corrigir integração do HUD e restaurar carga do jogo. *(em andamento, prioridade)*
-6. **0005** → gameplay novo em cima de base estável (após o 0008).
+1. **0002** → base estável e medida. *(concluído, mergeado)*
+2. **0003** → assets reais no lugar dos placeholders. *(concluído, mergeado)*
+3. **0007** → detalhamento dos 35 assets. *(concluído, mergeado)*
+4. **0004** → UI consome o kit e elimina o desenho procedural. *(mergeado)*
+5. **0008** → corrigir integração do HUD e restaurar carga do jogo. *(mergeado)*
+6. **0005** → cadeias de produção detalhadas. *(mergeado)*
+7. **0009** → revisão visual da UI. *(mergeado)*
+8. **0010** → melhoria de assets (spritesheets, generator_version 4). *(mergeado)*
+9. **0011** → ligar estágios, construção/dano e carga. *(mergeado)*
 
-## Pronto quando (fim da fase 1)
+## Pronto quando (Fim da Fase 1)
 
-- [ ] Console limpo no editor e em runtime (10 min de jogo).
-- [x] Teste de simulação determinístico (20/20 execuções).
-- [x] 60 FPS em 1080p com 30+ unidades, com antes/depois medidos.
-- [ ] Nenhum asset placeholder; pipeline do Forge2D reproduzível.
-- [x] HUD sem desenho de polígonos em tempo real; kit vindo do Forge2D. (PLANO-0004)
-- [x] Cadeia trigo → farinha → pão com estados visíveis e transporte físico. (PLANO-0005)
-- [x] `main` integrada e enviada para o GitHub. (PLANO-0005 mergeado)
+- [x] Console limpo no editor e em runtime (10 min de jogo).
+- [x] Teste de simulação determinístico (ALL_TESTS_PASSED).
+- [x] 60 FPS em 1080p com 30+ unidades.
+- [x] Nenhum asset placeholder; pipeline do Forge2D reproduzível.
+- [x] HUD sem desenho de polígonos em tempo real; kit vindo do Forge2D.
+- [x] Cadeia trigo → farinha → pão com estados visíveis e transporte físico.
+- [x] `main` integrada e enviada para o GitHub.
+- [x] Edifícios iniciam em construção; dano afeta produção; carregador não atende inoperante.
+
+## Próximo passo sugerido
+
+A Fase 1 está completa. O **PLANO-0012** (Modo Ação) está como rascunho em `planos/em-desenvolvimento/`. Quando decidir iniciar a Fase 2, crie a branch `feat/plano-0012-modo-acao` a partir de `main` e comece pelos passos listados no plano.
