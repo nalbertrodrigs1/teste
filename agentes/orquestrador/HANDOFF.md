@@ -6,7 +6,7 @@
 ## Estado atual
 - **Fase 1** definida em `planos/ROADMAP.md`: 0002 console/render, 0003 assets Forge2D, 0004 UI minimalista, 0005 cadeias detalhadas, 0006 spike Forge3D.
 - Remoto `origin` conectado e sincronizado; `main` publicada no GitHub (`1dd0a11`).
-- Projeto roda limpo em headless e com janela; único defeito observado é um **flake antigo** do teste de simulação.
+- Projeto roda limpo em headless (teste de simulação), mas **`main.tscn` não carrega** com janela: regressão da integração do PLANO-0004 (HUD minimalista). **PLANO-0008 em andamento** para corrigir.
 - Forge2D gera byte a byte os assets atuais; Forge3D/BB é **só referência** e o tema é **medieval genérico** (PLANO-0006 concluído).
 
 ## Funcionando
@@ -14,7 +14,7 @@
 - Teste de simulação passa; jogo abre em 1280×720.
 
 ## Próximo passo (comece por aqui)
-1. Humano abre os chats: **0002** e **0003** já; **0004** pode começar pelo spec; **0005** só depois do 0002.
+1. **PLANO-0008 é a prioridade:** corrigir a integração do HUD (branch `fix/plano-0008-correcao-ui`, dono: interface). Só depois disso o jogo abre novamente.
 2. Confirmar com o humano o modelo de campos/fila do **0005** antes de codar.
 3. Revisar commits das frentes e manter a `main` integrada.
 

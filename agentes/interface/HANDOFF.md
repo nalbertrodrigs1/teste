@@ -5,7 +5,8 @@
 **Branch:** `main` (PLANO-0004 mergeado via `feat/plano-0004-ui`)
 
 ## Estado atual
-- **PLANO-0004 concluído e mergeado na `main`** (commit d8146ae). Todos os 8 passos entregos:
+- **PLANO-0004 concluído e mergeado na `main`** (commit d8146ae), mas **regressão detectada**: `main.tscn` não carrega mais (ver PLANO-0008 abaixo).
+- **PLANO-0008 em andamento** — correção da integração do HUD minimalista (branch `fix/plano-0008-correcao-ui`).
   1. Spec visual em `planos/em-desenvolvimento/artes/GUIA-DE-ESTILO.md` (zonas, grade 4 px, contorno 1 px, paleta, estados, contrato de sinais).
   2. `NoctAssetsForge2D/forge_ui.gd` criado; gera kit + `exports/ui/ui_manifest.json`; rodado headless com sucesso (20 PNGs), sem randomize/timestamp.
   3. Kit importado para `assets/ui/` (20 PNGs + `ui_manifest.json`), hashes conferidos contra o Forge2D (contrato do PLANO-0003).
@@ -26,11 +27,13 @@
 - Nenhum `_draw` de crome de UI no jogo.
 
 ## Próximo passo (continue por aqui)
-- Nenhum para o PLANO-0004 (concluído).
-- O próximo plano na fila é o **PLANO-0005** (cadeias detalhadas, já concluído na main) ou o **PLANO-0002** (console limpo + render leve, branch `fix/plano-0002-estabilidade`).
+- **PLANO-0008 é a prioridade imediata:** restaurar a carga de `main.tscn` sem erros de console, mantendo o HUD minimalista do PLANO-0004.
+  - Erros conhecidos: `main.gd:15` referencia `ProceduralHud` deletado; `hud.gd` tem `get_viewport_rect()`, `ProceduralMinimap` ausente, `slice()` inexistente e variáveis sem tipo; `main.tscn` tem `Camera2D` sem `parent="."`.
+  - Não mexer em `scripts/test_simulation.gd` nem em `assets/`.
 
 ## Bloqueios / dúvidas para o humano
 - Teste visual manual de 1280×720 e 1920×1080 não executado por limitação headless do ambiente (validação automatizada passou).
+- Após o PLANO-0008, revalidar manualmente o HUD nas duas resoluções.
 
 ## Arquivos quentes
 - `scripts/ui/hud.gd`, `scripts/ui/minimap.gd`, `scenes/ui/hud.tscn`, `assets/ui/`, `NoctAssetsForge2D/forge_ui.gd`

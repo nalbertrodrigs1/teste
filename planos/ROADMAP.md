@@ -10,7 +10,8 @@
 |---|---|---|---|---|---|
 | PLANO-0002 | Console limpo + render leve | gameplay | protótipo/Godot | `fix/plano-0002-estabilidade` | concluído: console limpo, render otimizado, FPS ~111, teste 20/20 |
 | PLANO-0003 | Assets Forge2D → Godot | arte | importar assets | `feat/plano-0003-assets` | concluído: 35 assets + sync com hash |
-| PLANO-0004 | UI minimalista (Forge2D) | interface | finalizar UI | `feat/plano-0004-ui` | concluído: HUD kit Forge2D, sem desenho procedural, mergeado na main |
+| PLANO-0004 | UI minimalista (Forge2D) | interface | finalizar UI | `feat/plano-0004-ui` | concluído mas com **regressão**: `main.tscn` não carrega; corrigir no PLANO-0008 |
+| PLANO-0008 | Correção da integração do HUD | interface | protótipo/Godot | `fix/plano-0008-correcao-ui` | em desenvolvimento |
 | PLANO-0005 | Cadeias detalhadas | economia | protótipo (2ª rodada) | `feat/plano-0005-cadeias` | concluído: cadeia trigo→farinha→pão com estados visíveis, transporte físico e teste 120s ALL_TESTS_PASSED |
 | PLANO-0006 | Papel do Forge3D/BB | orquestrador | — | — | concluído: só referência |
 | PLANO-0007 | Detalhamento dos assets | arte | detalhamento | `feat/plano-0007-detalhamento` | concluído: 35 assets detalhados, generator_version 3 |
@@ -35,8 +36,9 @@
 1. **0002** → base estável e medida. *(concluído, branch `fix/plano-0002-estabilidade`, pendente merge)*
 2. **0003** → assets reais no lugar dos placeholders. *(concluído)*
 3. **0007** → detalhamento dos 35 assets (fiadas, props, unidades, ícones). *(concluído, generator_version 3)*
-4. **0004** → UI consome o kit e elimina o desenho procedural. *(concluído, mergeado na main)*
-5. **0005** → gameplay novo em cima de base estável.
+4. **0004** → UI consome o kit e elimina o desenho procedural. *(mergeado na main, mas `main.tscn` não carrega — ver 0008)*
+5. **0008** → corrigir integração do HUD e restaurar carga do jogo. *(em andamento, prioridade)*
+6. **0005** → gameplay novo em cima de base estável (após o 0008).
 
 ## Pronto quando (fim da fase 1)
 
