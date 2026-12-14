@@ -35,6 +35,7 @@ var _dock_panel: Control = null
 var _inspector_panel: Control = null
 var _minimap: Node = null
 var _toast: Control = null
+var _top_bg: TextureRect = null
 
 # Topo: badges com rÃ³tulo de valor (ouro / onda / velocidade).
 var _badge_gold: TextureRect = null
@@ -88,24 +89,64 @@ func _tex(name: String) -> Texture2D:
 		"ui_badge_gold.png": col = Color("f97316")
 		"ui_badge_wave.png": col = Color("38bdf8")
 		"ui_badge_army.png": col = Color("ef4444")
-		"ui_panel_normal.png": col = Color("0f172a")
-		"ui_panel_dark.png": col = Color("020617")
-		"ui_panel_minimap.png": col = Color("0f172a")
-		"ui_btn_normal.png": col = Color("1e293b")
-		"ui_btn_hover.png": col = Color("334155")
-		"ui_btn_active.png": col = Color("0ea5e9")
-		"ui_btn_pressed.png": col = Color("0369a1")
-		"ui_btn_disabled.png": col = Color("475569")
-		"ui_bar_bg.png": col = Color("1e293b")
-		"ui_bar_hp.png": col = Color("ef4444")
-		"ui_bar_progress.png": col = Color("22c55e")
-		"ui_slot_empty.png": col = Color("1e293b")
-		"ui_slot_filled.png": col = Color("38bdf8")
-		"ui_slot_hover.png": col = Color("0ea5e9")
-		"ui_tooltip.png": col = Color("0f172a")
+		"ui_panel_normal.png": col = Color("4a2f1e")
+		"ui_panel_dark.png": col = Color("3a2318")
+		"ui_panel_minimap.png": col = Color("4a2f1e")
+		"ui_btn_normal.png": col = Color("5d4037")
+		"ui_btn_hover.png": col = Color("795548")
+		"ui_btn_active.png": col = Color("a1887f")
+		"ui_btn_pressed.png": col = Color("bf9e8e")
+		"ui_btn_disabled.png": col = Color("4e342e")
+		"ui_bar_bg.png": col = Color("4e342e")
+		"ui_bar_hp.png": col = Color("c62828")
+		"ui_bar_progress.png": col = Color("c0a040")
+		"ui_slot_empty.png": col = Color("5d4037")
+		"ui_slot_filled.png": col = Color("a1887f")
+		"ui_slot_hover.png": col = Color("795548")
+		"ui_tooltip.png": col = Color("3a2318")
 		"ui_cursor_default.png": col = Color("cbd5e1")
-		"ui_cursor_select.png": col = Color("38bdf8")
+		"ui_cursor_select.png": col = Color("d97706")
 	img.fill(col)
+	return ImageTexture.create_from_image(img)
+
+
+func _make_wood_panel(w: int, h: int) -> Texture2D:
+	var img := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+	var base := Color("5d4037")
+	var light := Color("8d6e63")
+	var dark := Color("3e2723")
+	for y in range(h):
+		var t := float(y) / float(h)
+		var row := base.lerp(light, t * 0.3).lerp(dark, (1.0 - t) * 0.2)
+		for x in range(w):
+			var noise := _hash2(x * 7 + y * 13, y * 5 + x * 3)
+			var c := row.lightened((noise - 0.5) * 0.10)
+			img.set_pixel(x, y, c)
+	for x in range(w):
+		img.set_pixel(x, 0, dark)
+		img.set_pixel(x, h - 1, dark)
+	for y in range(h):
+		img.set_pixel(0, y, dark)
+		img.set_pixel(w - 1, y, dark)
+	return ImageTexture.create_from_image(img)
+
+
+func _make_stone_panel(w: int, h: int) -> Texture2D:
+	var img := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+	var base := Color("6d4c41")
+	var light := Color("8d6e63")
+	var dark := Color("4e342e")
+	for y in range(h):
+		for x in range(w):
+			var noise := _hash2(x * 11 + y * 7, y * 13 + x * 5)
+			var c := base.lerp(light, noise * 0.25).lerp(dark, (1.0 - noise) * 0.15)
+			img.set_pixel(x, y, c)
+	for x in range(w):
+		img.set_pixel(x, 0, dark)
+		img.set_pixel(x, h - 1, dark)
+	for y in range(h):
+		img.set_pixel(0, y, dark)
+		img.set_pixel(w - 1, y, dark)
 	return ImageTexture.create_from_image(img)
 
 
@@ -114,13 +155,26 @@ func _build_ui() -> void:
 	var w: float = vp.x
 	var h: float = vp.y
 
-	# --- Topo: painel base ------------------------------------------------
+	# --- Topo: painel base (estilo madeira) -------------------------------
 	_top_panel = Control.new()
 	_top_panel.name = "TopPanel"
 	add_child(_top_panel)
 
+	# Fundo de madeira do topo.
+	var top_tex := _make_wood_panel(int(w), 64)
+	_top_bg = TextureRect.new()
+	_top_bg.texture = top_tex
+	_top_bg.stretch_mode = TextureRect.STRETCH_TILE
+	_top_bg.custom_minimum_size = Vector2(float(w), 64.0)
+	_top_bg.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_top_bg.offset_left = 0
+	_top_bg.offset_top = 0
+	_top_bg.offset_right = 0
+	_top_bg.offset_bottom = 0
+	_top_panel.add_child(_top_bg)
+
 	# Badge ouro (topo-esquerda).
-	_badge_gold = _make_badge("ui_badge_wave.png", "999")
+	_badge_gold = _make_badge("ui_badge_gold.png", "999")
 	_badge_gold.name = "BadgeGold"
 	_top_panel.add_child(_badge_gold)
 
@@ -129,7 +183,7 @@ func _build_ui() -> void:
 	_badge_wave.name = "BadgeWave"
 	_top_panel.add_child(_badge_wave)
 
-	_lbl_speed = _make_label("1x", 11, Color("38bdf8"))
+	_lbl_speed = _make_label("1x", 11, Color("d97706"))
 	_lbl_speed.name = "LblSpeed"
 	_top_panel.add_child(_lbl_speed)
 
@@ -137,7 +191,7 @@ func _build_ui() -> void:
 	_lbl_gold.name = "LblGold"
 	_top_panel.add_child(_lbl_gold)
 
-	_lbl_wave = _make_label("0", 11, Color("38bdf8"))
+	_lbl_wave = _make_label("0", 11, Color("fde68a"))
 	_lbl_wave.name = "LblWave"
 	_top_panel.add_child(_lbl_wave)
 
@@ -346,6 +400,11 @@ func _layout_ui() -> void:
 	var w: float = vp.x
 	var h: float = vp.y
 	var pad: float = 12.0
+
+	# Fundo de madeira do topo (cobre a largura).
+	if _top_bg != null:
+		_top_bg.position = Vector2(0.0, 0.0)
+		_top_bg.size = Vector2(w, 64.0)
 
 	# Topo-esquerda: badges ouro/onda com rÃ³tulo de valor.
 	var x := pad
