@@ -448,12 +448,16 @@ func _prune_dead_soldiers() -> void:
 
 
 func get_available_output(item_id: String) -> int:
+	if not can_produce():
+		return 0
 	var stock: int = int(output_stock.get(item_id, 0))
 	var res: int = int(reserved_out.get(item_id, 0))
 	return maxi(0, stock - res)
 
 
 func get_free_input_space(item_id: String) -> int:
+	if not can_produce():
+		return 0
 	var input_cap: int = int(def.get("input_cap", 0))
 	if input_cap <= 0:
 		return 0
@@ -480,6 +484,8 @@ func get_free_input_space(item_id: String) -> int:
 
 
 func can_accept_input(item_id: String, amount: int = 1) -> bool:
+	if not can_produce():
+		return false
 	return amount > 0 and get_free_input_space(item_id) >= amount
 
 
@@ -587,9 +593,6 @@ func is_critically_damaged() -> bool:
 
 func can_produce() -> bool:
 	return is_constructed() and hp > 0.0 and not is_critically_damaged()
-
-func can_accept_input() -> bool:
-	return can_produce()
 
 func take_damage(dmg: float) -> void:
 	if hp <= 0.0 or dmg <= 0.0:
