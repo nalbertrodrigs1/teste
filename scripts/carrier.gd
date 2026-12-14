@@ -373,6 +373,11 @@ func _start_job(src: Object, dst: Object, item_id: String, amount: int) -> bool:
 	var pickup_path: Array[Vector2i] = _find_path(grid_tile, src.grid_pos)
 	if pickup_path.is_empty():
 		return false
+	# Não iniciar entrega para edificios em construcao ou criticamente danificados
+	if src.has_method("can_produce") and not bool(src.can_produce()):
+		return false
+	if dst.has_method("can_accept_input") and not bool(dst.can_accept_input(item_id, amount)):
+		return false
 	if not src.reserve_output(item_id, amount):
 		return false
 	if not dst.reserve_input(item_id, amount):
