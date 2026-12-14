@@ -6,20 +6,17 @@
 
 ## Estado atual
 - **PLANO-0004 concluído e mergeado na `main`** (commit d8146ae). HUD minimalista funcional com texturas Forge2D.
-- **PLANO-0009 em andamento** — revisão visual da UI para estilo madeira/pedra (conforme imagem de referência compartilhada pelo humano).
-  - Branch: `feat/plano-0009-ui-visual` (pushado para origin).
-  - Concluído no PLANO-0009:
-    1. Paleta alterada: azul/ciano → tons quentes madeira/pedra (#4a2f1e, #5d4037, #d97706, #c0a040, #c62828).
-    2. Funções `_make_wood_panel(w,h)` e `_make_stone_panel(w,h)` adicionadas a `scripts/ui/hud.gd`.
-    3. Barra superior com fundo de madeira procedural (STRETCH_TILE).
-    4. Barra superior: rótulos ouro, onda, população ("78 / 100"), tempo MM:SS ("12:48"), botões velocidade 1x/2x/4x e pausa.
-    5. Dock inferior: fundo de madeira procedural.
-    6. Inspetor esquerdo: fundo de pedra procedural.
-    7. Toast: fundo de pedra procedural.
-    8. Minimapa: já tem moldura de pedra própria (_draw do ProceduralMinimap).
-  - Em andamento: revisar cores dos rótulos do inspetor (atualizar para tons quentes).
-- Teste de simulação: `test_simulation.gd` → `ALL_TESTS_PASSED` (após cada alteração).
+- **PLANO-0009 concluído e pushado em `feat/plano-0009-ui-visual`** (commit 9c714b6). Revisão visual completa para estilo madeira/pedra:
+    1. Paleta alterada: azul/ciano → tons quentes madeira/pedra.
+    2. Funções `_make_wood_panel(w,h)` e `_make_stone_panel(w,h)`.
+    3. Barra superior com fundo madeira + ouro, onda, população, tempo, botões 1x/2x/4x, pausa.
+    4. Dock inferior: fundo madeira.
+    5. Inspetor esquerdo: fundo pedra + rótulos em tons quentes.
+    6. Toast: fundo pedra.
+    7. Minimapa: moldura de pedra própria.
+- Teste de simulação: `test_simulation.gd` → `ALL_TESTS_PASSED`.
 - `main.gd` **não alterado**; 13 sinais preservados.
+- Pendente: merge na `main`.
 
 ## Funcionando
 - Kit UI em `assets/ui/` (hashes OK contra Forge2D).
@@ -29,8 +26,8 @@
 - 13 sinais intactos.
 
 ## Próximo passo (continue por aqui)
-- Revisar cores dos rótulos do inspetor (atualizar para tons quentes madeira/pedra).
-- Commit + push + merge na main ao concluir PLANO-0009.
+- Merge PLANO-0009 na `main` (via `feat/plano-0009-ui-visual`).
+- Depois: avaliar próximo plano na fila.
 
 ## Bloqueios / dúvidas para o humano
 - Teste visual manual de 1280×720 e 1920×1080 não executado por limitação headless (validação automatizada passou).
